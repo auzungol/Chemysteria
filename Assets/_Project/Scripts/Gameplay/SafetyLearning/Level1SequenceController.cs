@@ -173,7 +173,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         _tutorialIconLabel = FindText(tutorialCard, "EquipmentPlaceholder/EquipmentIconLabel");
         Button tutorialNext = tutorialCard.Find("NextButton").GetComponent<Button>();
         tutorialNext.onClick.AddListener(AdvanceTutorial);
-        _tutorialButtonLabel = tutorialNext.GetComponentInChildren<TMP_Text>();
+        _tutorialButtonLabel = FindText(tutorialCard, "NextButton/NextButtonLabel");
 
         Transform quizCard = root.Find("QuizView/QuizCard");
         _quizHeader = FindText(quizCard, "QuizHeader");
@@ -192,11 +192,11 @@ public sealed class Level1SequenceController : MonoBehaviour
             int answerIndex = i;
             answer.onClick.AddListener(() => ChooseAnswer(answerIndex));
             _answerButtons.Add(answer);
-            _answerLabels.Add(answer.GetComponentInChildren<TMP_Text>());
+            _answerLabels.Add(FindText(quizCard, "Answer" + (i + 1) + "/Answer" + (i + 1) + "Label"));
         }
         Button quizNext = quizCard.Find("QuizNextButton").GetComponent<Button>();
         quizNext.onClick.AddListener(AdvanceQuestion);
-        _quizButtonLabel = quizNext.GetComponentInChildren<TMP_Text>();
+        _quizButtonLabel = FindText(quizCard, "QuizNextButton/QuizNextButtonLabel");
 
         Transform resultsCard = root.Find("ResultsView/ResultsCard");
         _resultHeader = FindText(resultsCard, "ResultsHeader");
@@ -210,7 +210,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         _resultMessage = FindText(resultsCard, "ResultsMessage");
         Button resultNext = resultsCard.Find("ResultsNextButton").GetComponent<Button>();
         resultNext.onClick.AddListener(() => SceneManager.LoadScene("LevelMap"));
-        _resultButtonLabel = resultNext.GetComponentInChildren<TMP_Text>();
+        _resultButtonLabel = FindText(resultsCard, "ResultsNextButton/ResultsNextButtonLabel");
     }
 
     private static TMP_Text FindText(Transform parent, string path)
