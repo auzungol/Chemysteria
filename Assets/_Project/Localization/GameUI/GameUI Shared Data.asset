@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: GameUI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: GameUI
+  m_TableCollectionNameGuidString: 8bb55b89ce8977248aa18d7609a80eab
+  m_Entries:
+  - m_Id: 36608548864
+    m_Key: game.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52672733184
+    m_Key: menu.play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 54769885184
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 59085824000
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 61346553856
+    m_Key: level.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65121427456
+    m_Key: common.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 66782371840
+    m_Key: common.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68090994688
+    m_Key: common.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 516747304960
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71856841957376
+    m_Key: map.progress
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8163305786793787673
+  references:
+    version: 2
+    RefIds:
+    - rid: 8163305786793787673
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1794924671199
