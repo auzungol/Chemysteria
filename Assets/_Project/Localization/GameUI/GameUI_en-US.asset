@@ -58,6 +58,382 @@ MonoBehaviour:
     m_Localized: PROGRESS
     m_Metadata:
       m_Items: []
+  - m_Id: 5434982946373632
+    m_Localized: "LEVEL 1 \xB7 LAB SAFETY"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259712
+    m_Localized: "Hi! I\u2019m your lab assistant. Let\u2019s learn how to protect ourselves and work safely before we begin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259713
+    m_Localized: Welcome to the lab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259714
+    m_Localized: Your assistant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259715
+    m_Localized: CARD {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259716
+    m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259717
+    m_Localized: Start the quiz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259718
+    m_Localized: Safety quiz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259719
+    m_Localized: TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259720
+    m_Localized: QUESTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259721
+    m_Localized: QUESTION {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259722
+    m_Localized: Choose an answer to continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259723
+    m_Localized: Next question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259724
+    m_Localized: Correct!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259725
+    m_Localized: Not quite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259726
+    m_Localized: Great work!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259727
+    m_Localized: You completed the laboratory safety quiz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259728
+    m_Localized: SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259729
+    m_Localized: QUIZ TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259730
+    m_Localized: STARS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259731
+    m_Localized: SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259732
+    m_Localized: QUIZ TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259733
+    m_Localized: STARS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259734
+    m_Localized: Review the lesson and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259735
+    m_Localized: A good start! Keep practicing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259736
+    m_Localized: Well done! You know the key safety rules.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259737
+    m_Localized: "Excellent! You\u2019re ready to work safely."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259738
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259739
+    m_Localized: Start with RAMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259740
+    m_Localized: Recognize hazards, assess the risks, minimize them, and prepare for emergencies. Think through these steps before every lab activity.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259741
+    m_Localized: RAMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259742
+    m_Localized: Protect your eyes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259743
+    m_Localized: Wear chemical-splash goggles when required by the activity. Regular glasses do not provide the same splash protection. Keep goggles on while the lab work is underway.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259744
+    m_Localized: Goggles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259745
+    m_Localized: Wear suitable protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259746
+    m_Localized: "Wear the protective clothing required for the activity. Choose gloves for the specific chemical and task\u2014no glove protects against every chemical. Wear closed-toe shoes, cover your legs, and tie back long hair."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259747
+    m_Localized: PPE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259748
+    m_Localized: Read before you handle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259749
+    m_Localized: "Read the chemical label and the safety information for the activity. Follow your teacher\u2019s instructions. Never start an experiment that has not been assigned or approved."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259750
+    m_Localized: Label & SDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259751
+    m_Localized: Handle equipment carefully
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259752
+    m_Localized: "Never pipette by mouth. Keep food and drinks out of the lab. If glassware breaks or equipment is damaged, keep clear and tell your teacher\u2014do not pick up broken glass by hand."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259753
+    m_Localized: Glassware
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259754
+    m_Localized: Know the emergency steps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259755
+    m_Localized: Know where the eyewash and safety shower are. Report every spill or injury to your teacher immediately; do not clean a chemical spill unless trained and instructed. For a chemical splash in the eyes, use the eyewash for at least 15 minutes and get help right away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259756
+    m_Localized: Emergency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259757
+    m_Localized: Which item gives the best protection against chemical splashes to the eyes?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259758
+    m_Localized: Regular reading glasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259759
+    m_Localized: Chemical-splash goggles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259760
+    m_Localized: Sunglasses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259761
+    m_Localized: A face mask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259762
+    m_Localized: Use the eye protection specified for the activity; ordinary glasses are not a substitute for splash goggles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259763
+    m_Localized: How should you choose laboratory gloves?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259764
+    m_Localized: Choose the thickest gloves available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259765
+    m_Localized: Use the same gloves for every task
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259766
+    m_Localized: Choose gloves compatible with the chemical and task
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259767
+    m_Localized: Gloves are never needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259768
+    m_Localized: Glove material must be appropriate for the chemical and task. Ask your teacher if you are unsure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259769
+    m_Localized: What should you do before using a chemical?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259770
+    m_Localized: "Read its label and the activity\u2019s safety directions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259771
+    m_Localized: Smell it to identify it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259772
+    m_Localized: Mix a small amount with water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259773
+    m_Localized: Ask a classmate to guess
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259774
+    m_Localized: "Check the label and follow the safety information and teacher\u2019s instructions before handling a chemical."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259775
+    m_Localized: Which action is safe when using a pipette?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259776
+    m_Localized: Draw liquid by mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259777
+    m_Localized: Use it without checking the instructions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259778
+    m_Localized: Point it toward another person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259779
+    m_Localized: Use the approved pipette aid; never pipette by mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259780
+    m_Localized: Mouth pipetting is never allowed. Use the appropriate pipette aid and follow the activity directions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259781
+    m_Localized: A glass beaker breaks. What should you do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259782
+    m_Localized: Pick up the pieces quickly by hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259783
+    m_Localized: Keep clear and tell your teacher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259784
+    m_Localized: Sweep it into a regular bin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259785
+    m_Localized: Hide it so nobody gets in trouble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259786
+    m_Localized: "Report broken glass. Follow your teacher\u2019s procedure and use the designated broken-glass container."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259787
+    m_Localized: You notice an unknown chemical spill. What is the safest first step?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259788
+    m_Localized: Wipe it with paper towels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259789
+    m_Localized: Pour water over it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259790
+    m_Localized: Keep others away and alert your teacher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259791
+    m_Localized: Touch it to see what it is
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259792
+    m_Localized: "Do not clean an unknown spill yourself. Alert the teacher and follow the lab\u2019s emergency procedure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259793
+    m_Localized: "A chemical splashes into someone\u2019s eyes. What should happen?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259794
+    m_Localized: Use the eyewash and get help immediately
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259795
+    m_Localized: Rub the eyes until they feel better
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259796
+    m_Localized: Wait to see if it goes away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259797
+    m_Localized: Cover the eyes with a cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259798
+    m_Localized: "Begin flushing at the eyewash immediately for at least 15 minutes and summon medical help; follow the school\u2019s emergency plan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259799
+    m_Localized: Which behavior is allowed in a chemistry lab?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259800
+    m_Localized: Eating a snack at the bench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259801
+    m_Localized: Trying an unassigned experiment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259802
+    m_Localized: "Following the teacher\u2019s instructions and keeping food out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259803
+    m_Localized: Smelling a chemical directly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259804
+    m_Localized: Only perform assigned activities, follow directions, and keep food and drinks out of the laboratory.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,13 +1,18 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class LevelManager : MonoBehaviour
 {
+    [SerializeField] private Sprite assistantSprite;
+    [SerializeField] private Image[] lessonIconSlots = new Image[6];
+
     private void Start()
     {
         if (!GameSession.HasSelectedLevel)
         {
             Debug.LogWarning("No level selected. Returning to Level Map.");
-            UnityEngine.SceneManagement.SceneManager.LoadScene("LevelMap");
+            SceneManager.LoadScene("LevelMap");
             return;
         }
 
@@ -19,7 +24,10 @@ public class LevelManager : MonoBehaviour
         switch (level)
         {
             case GameLevel.SafetyLearning:
-                Debug.Log("Level 1: Safety Learning initialized.");
+                Level1SequenceController sequence = GetComponent<Level1SequenceController>();
+                if (sequence == null)
+                    sequence = gameObject.AddComponent<Level1SequenceController>();
+                sequence.Begin(assistantSprite, lessonIconSlots);
                 break;
 
             case GameLevel.AquaRegiaExperiment:
@@ -27,7 +35,7 @@ public class LevelManager : MonoBehaviour
                 break;
 
             default:
-                Debug.LogWarning("Unknown level.");
+                Debug.LogWarning("Unknown level: " + level);
                 break;
         }
     }

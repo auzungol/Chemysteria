@@ -55,6 +55,382 @@ MonoBehaviour:
     m_Key: map.progress
     m_Metadata:
       m_Items: []
+  - m_Id: 5434982946373632
+    m_Key: level1.header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259712
+    m_Key: level1.intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259713
+    m_Key: level1.welcome.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259714
+    m_Key: level1.assistant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259715
+    m_Key: level1.cardIndicator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259716
+    m_Key: level1.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259717
+    m_Key: level1.startQuiz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259718
+    m_Key: level1.quiz.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259719
+    m_Key: level1.quiz.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259720
+    m_Key: level1.quiz.questionLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259721
+    m_Key: level1.quiz.questionNumber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259722
+    m_Key: level1.quiz.check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259723
+    m_Key: level1.quiz.nextQuestion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259724
+    m_Key: level1.quiz.correct
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259725
+    m_Key: level1.quiz.incorrect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259726
+    m_Key: level1.results.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259727
+    m_Key: level1.results.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259728
+    m_Key: level1.results.score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259729
+    m_Key: level1.results.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259730
+    m_Key: level1.results.stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259731
+    m_Key: level1.results.scoreLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259732
+    m_Key: level1.results.timeLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259733
+    m_Key: level1.results.starsLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259734
+    m_Key: level1.results.zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259735
+    m_Key: level1.results.one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259736
+    m_Key: level1.results.two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259737
+    m_Key: level1.results.three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259738
+    m_Key: level1.results.toMap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259739
+    m_Key: level1.card1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259740
+    m_Key: level1.card1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259741
+    m_Key: level1.card1.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259742
+    m_Key: level1.card2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259743
+    m_Key: level1.card2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259744
+    m_Key: level1.card2.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259745
+    m_Key: level1.card3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259746
+    m_Key: level1.card3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259747
+    m_Key: level1.card3.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259748
+    m_Key: level1.card4.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259749
+    m_Key: level1.card4.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259750
+    m_Key: level1.card4.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259751
+    m_Key: level1.card5.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259752
+    m_Key: level1.card5.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259753
+    m_Key: level1.card5.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259754
+    m_Key: level1.card6.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259755
+    m_Key: level1.card6.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259756
+    m_Key: level1.card6.icon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259757
+    m_Key: level1.q1.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259758
+    m_Key: level1.q1.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259759
+    m_Key: level1.q1.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259760
+    m_Key: level1.q1.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259761
+    m_Key: level1.q1.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259762
+    m_Key: level1.q1.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259763
+    m_Key: level1.q2.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259764
+    m_Key: level1.q2.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259765
+    m_Key: level1.q2.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259766
+    m_Key: level1.q2.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259767
+    m_Key: level1.q2.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259768
+    m_Key: level1.q2.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259769
+    m_Key: level1.q3.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259770
+    m_Key: level1.q3.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259771
+    m_Key: level1.q3.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259772
+    m_Key: level1.q3.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259773
+    m_Key: level1.q3.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259774
+    m_Key: level1.q3.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259775
+    m_Key: level1.q4.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259776
+    m_Key: level1.q4.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259777
+    m_Key: level1.q4.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259778
+    m_Key: level1.q4.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259779
+    m_Key: level1.q4.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259780
+    m_Key: level1.q4.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259781
+    m_Key: level1.q5.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259782
+    m_Key: level1.q5.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259783
+    m_Key: level1.q5.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259784
+    m_Key: level1.q5.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259785
+    m_Key: level1.q5.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259786
+    m_Key: level1.q5.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259787
+    m_Key: level1.q6.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259788
+    m_Key: level1.q6.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259789
+    m_Key: level1.q6.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259790
+    m_Key: level1.q6.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259791
+    m_Key: level1.q6.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259792
+    m_Key: level1.q6.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259793
+    m_Key: level1.q7.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259794
+    m_Key: level1.q7.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259795
+    m_Key: level1.q7.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259796
+    m_Key: level1.q7.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259797
+    m_Key: level1.q7.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259798
+    m_Key: level1.q7.explanation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259799
+    m_Key: level1.q8.question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259800
+    m_Key: level1.q8.a0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259801
+    m_Key: level1.q8.a1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259802
+    m_Key: level1.q8.a2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259803
+    m_Key: level1.q8.a3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259804
+    m_Key: level1.q8.explanation
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

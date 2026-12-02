@@ -58,6 +58,382 @@ MonoBehaviour:
     m_Localized: "\u0130LERLEME DURUMU"
     m_Metadata:
       m_Items: []
+  - m_Id: 5434982946373632
+    m_Localized: "1. SEV\u0130YE \xB7 LABORATUVAR G\xDCVENL\u0130\u011E\u0130"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259712
+    m_Localized: "Merhaba! Ben laboratuvar asistan\u0131n\u0131m. \xC7al\u0131\u015Fmaya ba\u015Flamadan \xF6nce kendimizi nas\u0131l koruyaca\u011F\u0131m\u0131z\u0131 ve g\xFCvenli \xE7al\u0131\u015Fmay\u0131 \xF6\u011Frenelim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259713
+    m_Localized: "Laboratuvara ho\u015F geldin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259714
+    m_Localized: "Asistan\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259715
+    m_Localized: KART {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259716
+    m_Localized: "\u0130leri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259717
+    m_Localized: "Quize ba\u015Fla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259718
+    m_Localized: "G\xFCvenlik quizi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259719
+    m_Localized: "S\xDCRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259720
+    m_Localized: SORU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259721
+    m_Localized: SORU {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259722
+    m_Localized: "Devam etmek i\xE7in bir yan\u0131t se\xE7."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259723
+    m_Localized: Sonraki soru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259724
+    m_Localized: "Do\u011Fru!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259725
+    m_Localized: "Tam de\u011Fil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259726
+    m_Localized: "Harika i\u015F \xE7\u0131kard\u0131n!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259727
+    m_Localized: "Laboratuvar g\xFCvenli\u011Fi quizini tamamlad\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259728
+    m_Localized: PUAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259729
+    m_Localized: "QUIZ S\xDCRES\u0130"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259730
+    m_Localized: YILDIZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259731
+    m_Localized: PUAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259732
+    m_Localized: "QUIZ S\xDCRES\u0130"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259733
+    m_Localized: YILDIZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259734
+    m_Localized: "Dersi g\xF6zden ge\xE7irip tekrar deneyebilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259735
+    m_Localized: "G\xFCzel bir ba\u015Flang\u0131\xE7! Pratik yapmaya devam et."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259736
+    m_Localized: "Tebrikler! Temel g\xFCvenlik kurallar\u0131n\u0131 biliyorsun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259737
+    m_Localized: "M\xFCkemmel! G\xFCvenli \xE7al\u0131\u015Fmaya haz\u0131rs\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259738
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259739
+    m_Localized: "RAMP ile ba\u015Fla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259740
+    m_Localized: "Tehlikeleri tan\u0131, riskleri de\u011Ferlendir, riskleri azalt ve acil durumlara haz\u0131rlan. Her laboratuvar \xE7al\u0131\u015Fmas\u0131ndan \xF6nce bu ad\u0131mlar\u0131 d\xFC\u015F\xFCn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259741
+    m_Localized: RAMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259742
+    m_Localized: "G\xF6zlerini koru"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259743
+    m_Localized: "\xC7al\u0131\u015Fma gerektiriyorsa kimyasal s\u0131\xE7ramalara kar\u015F\u0131 koruyucu g\xF6zl\xFCk tak. Normal g\xF6zl\xFCkler ayn\u0131 s\u0131\xE7rama korumas\u0131n\u0131 sa\u011Flamaz. Laboratuvar \xE7al\u0131\u015Fmas\u0131 s\xFCrerken g\xF6zl\xFC\u011F\xFCn\xFC \xE7\u0131karma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259744
+    m_Localized: "Koruyucu g\xF6zl\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259745
+    m_Localized: Uygun koruyucu ekipman giy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259746
+    m_Localized: "\xC7al\u0131\u015Fma i\xE7in gereken koruyucu k\u0131yafetleri giy. Eldiveni kullan\u0131lan kimyasala ve i\u015Fe g\xF6re se\xE7; her eldiven her kimyasala kar\u015F\u0131 korumaz. Kapal\u0131 ayakkab\u0131 giy, bacaklar\u0131n\u0131 \xF6rten k\u0131yafet se\xE7 ve uzun sa\xE7lar\u0131n\u0131 topla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259747
+    m_Localized: Koruyucu ekipman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259748
+    m_Localized: "Dokunmadan \xF6nce oku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259749
+    m_Localized: "Kimyasal etiketini ve \xE7al\u0131\u015Fmaya ait g\xFCvenlik bilgilerini oku. \xD6\u011Fretmeninin y\xF6nergelerini izle. Verilmemi\u015F veya onaylanmam\u0131\u015F bir deneye ba\u015Flama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259750
+    m_Localized: Etiket ve GBF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259751
+    m_Localized: Malzemeleri dikkatle kullan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259752
+    m_Localized: "Pipeti a\u011Fz\u0131nla kullanma. Laboratuvara yiyecek ve i\xE7ecek sokma. Cam malzeme k\u0131r\u0131l\u0131r veya ekipman zarar g\xF6r\xFCrse uzak durup \xF6\u011Fretmenine haber ver; k\u0131r\u0131k cam\u0131 elinle toplama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259753
+    m_Localized: Cam malzeme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259754
+    m_Localized: "Acil durum ad\u0131mlar\u0131n\u0131 bil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259755
+    m_Localized: "G\xF6z y\u0131kama istasyonunun ve g\xFCvenlik du\u015Funun yerini bil. Her d\xF6k\xFClmeyi veya yaralanmay\u0131 hemen \xF6\u011Fretmenine bildir; e\u011Fitim al\u0131p y\xF6nerge verilmedik\xE7e kimyasal d\xF6k\xFClmesini temizleme. G\xF6ze kimyasal s\u0131\xE7rarsa g\xF6z y\u0131kama istasyonunu en az 15 dakika kullan ve hemen yard\u0131m \xE7a\u011F\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259756
+    m_Localized: Acil durum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259757
+    m_Localized: "G\xF6ze kimyasal s\u0131\xE7ramas\u0131na kar\u015F\u0131 en iyi korumay\u0131 hangisi sa\u011Flar?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259758
+    m_Localized: "Normal numaral\u0131 g\xF6zl\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259759
+    m_Localized: "Kimyasal s\u0131\xE7rama g\xF6zl\xFC\u011F\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259760
+    m_Localized: "G\xFCne\u015F g\xF6zl\xFC\u011F\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259761
+    m_Localized: "Y\xFCz maskesi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259762
+    m_Localized: "\xC7al\u0131\u015Fma i\xE7in belirtilen g\xF6z koruyucuyu kullan; normal g\xF6zl\xFCkler s\u0131\xE7rama g\xF6zl\xFC\u011F\xFCn\xFCn yerine ge\xE7mez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259763
+    m_Localized: "Laboratuvar eldivenini nas\u0131l se\xE7melisin?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259764
+    m_Localized: "Bulabildi\u011Fin en kal\u0131n eldiveni se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259765
+    m_Localized: "Her i\u015Fte ayn\u0131 eldiveni kullan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259766
+    m_Localized: "Kimyasala ve i\u015Fe uygun eldiven se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259767
+    m_Localized: "Eldiven hi\xE7bir zaman gerekmez"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259768
+    m_Localized: "Eldiven malzemesi kullan\u0131lan kimyasala ve i\u015Fe uygun olmal\u0131. Emin de\u011Filsen \xF6\u011Fretmenine sor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259769
+    m_Localized: "Bir kimyasal\u0131 kullanmadan \xF6nce ne yapmal\u0131s\u0131n?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259770
+    m_Localized: "Etiketini ve \xE7al\u0131\u015Fman\u0131n g\xFCvenlik y\xF6nergelerini oku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259771
+    m_Localized: "Tan\u0131mak i\xE7in kokla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259772
+    m_Localized: "Az miktar\u0131n\u0131 suyla kar\u0131\u015Ft\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259773
+    m_Localized: "Bir arkada\u015F\u0131ndan tahmin etmesini iste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259774
+    m_Localized: "Kimyasala dokunmadan \xF6nce etiketini kontrol et; g\xFCvenlik bilgilerini ve \xF6\u011Fretmeninin y\xF6nergelerini izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259775
+    m_Localized: "Pipet kullan\u0131rken hangi davran\u0131\u015F g\xFCvenlidir?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259776
+    m_Localized: "S\u0131v\u0131y\u0131 a\u011Fz\u0131nla \xE7ekmek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259777
+    m_Localized: "Y\xF6nergeleri kontrol etmeden kullanmak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259778
+    m_Localized: "Ba\u015Fka birine do\u011Fru tutmak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259779
+    m_Localized: "Onayl\u0131 pipet yard\u0131mc\u0131s\u0131 kullanmak; asla a\u011F\u0131zla pipetlememek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259780
+    m_Localized: "A\u011F\u0131zla pipetleme kesinlikle yap\u0131lmaz. Uygun pipet yard\u0131mc\u0131s\u0131n\u0131 kullan ve \xE7al\u0131\u015Fma y\xF6nergelerini izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259781
+    m_Localized: "Bir cam beher k\u0131r\u0131ld\u0131. Ne yapmal\u0131s\u0131n?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259782
+    m_Localized: "Par\xE7alar\u0131 h\u0131zla elinle topla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259783
+    m_Localized: "Uzak dur ve \xF6\u011Fretmenine haber ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259784
+    m_Localized: "S\u0131radan bir \xE7\xF6p kutusuna s\xFCp\xFCr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259785
+    m_Localized: "Kimse sorun ya\u015Famas\u0131n diye sakla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259786
+    m_Localized: "K\u0131r\u0131k cam\u0131 bildir. \xD6\u011Fretmeninin y\xF6nergesini izle ve cam at\u0131klar\u0131 i\xE7in ayr\u0131lm\u0131\u015F kutuyu kullan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259787
+    m_Localized: "Ne oldu\u011Funu bilmedi\u011Fin bir kimyasal d\xF6k\xFClmesi g\xF6rd\xFCn. \u0130lk g\xFCvenli ad\u0131m nedir?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259788
+    m_Localized: "Ka\u011F\u0131t havluyla silmek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259789
+    m_Localized: "\xDCzerine su d\xF6kmek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259790
+    m_Localized: "Di\u011Ferlerini uzak tutup \xF6\u011Fretmenine haber vermek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259791
+    m_Localized: "Ne oldu\u011Funu anlamak i\xE7in dokunmak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259792
+    m_Localized: "Ne oldu\u011Funu bilmedi\u011Fin bir d\xF6k\xFClmeyi kendin temizleme. \xD6\u011Fretmenine haber ver ve laboratuvar\u0131n acil durum y\xF6nergesini izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259793
+    m_Localized: "Birinin g\xF6z\xFCne kimyasal s\u0131\xE7rad\u0131. Ne yap\u0131lmal\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259794
+    m_Localized: "G\xF6z y\u0131kama istasyonunu kullan\u0131p hemen yard\u0131m \xE7a\u011F\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259795
+    m_Localized: "\u0130yi hissedene kadar g\xF6zlerini ovu\u015Ftur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259796
+    m_Localized: "Ge\xE7ip ge\xE7medi\u011Fini g\xF6rmek i\xE7in bekle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259797
+    m_Localized: "G\xF6zleri bir bezle kapat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259798
+    m_Localized: "G\xF6z y\u0131kama istasyonunda hemen en az 15 dakika y\u0131kamaya ba\u015Fla ve t\u0131bbi yard\u0131m \xE7a\u011F\u0131r; okulun acil durum plan\u0131n\u0131 izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259799
+    m_Localized: "Kimya laboratuvar\u0131nda hangi davran\u0131\u015F uygundur?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259800
+    m_Localized: "Tezg\xE2hta at\u0131\u015Ft\u0131rmal\u0131k yemek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259801
+    m_Localized: "Verilmemi\u015F bir deneyi denemek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259802
+    m_Localized: "\xD6\u011Fretmen y\xF6nergelerini izlemek ve yiyecekleri d\u0131\u015Far\u0131da tutmak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259803
+    m_Localized: "Bir kimyasal\u0131 do\u011Frudan koklamak"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5434983030259804
+    m_Localized: "Yaln\u0131zca verilen \xE7al\u0131\u015Fmalar\u0131 yap, y\xF6nergeleri izle ve yiyecek-i\xE7ecekleri laboratuvar\u0131n d\u0131\u015F\u0131nda tut."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
