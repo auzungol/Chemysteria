@@ -431,6 +431,238 @@ MonoBehaviour:
     m_Key: level1.q8.explanation
     m_Metadata:
       m_Items: []
+  - m_Id: 7976464091209728
+    m_Key: level2.tutorial.header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564800
+    m_Key: level2.tutorial.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564801
+    m_Key: level2.tutorial1.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564802
+    m_Key: level2.tutorial1.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564803
+    m_Key: level2.tutorial1.image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564804
+    m_Key: level2.tutorial2.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564805
+    m_Key: level2.tutorial2.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564806
+    m_Key: level2.tutorial2.image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564807
+    m_Key: level2.tutorial3.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564808
+    m_Key: level2.tutorial3.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564809
+    m_Key: level2.tutorial3.image
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564810
+    m_Key: level2.lab.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564811
+    m_Key: level2.lab.equation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564812
+    m_Key: level2.material.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564813
+    m_Key: level2.material.so3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564814
+    m_Key: level2.material.beaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564815
+    m_Key: level2.assistant.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564816
+    m_Key: level2.hint.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564817
+    m_Key: level2.hint.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564818
+    m_Key: level2.hint.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564819
+    m_Key: level2.quantity.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564820
+    m_Key: level2.quantity.instruction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564821
+    m_Key: level2.quantity.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564822
+    m_Key: level2.quantity.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564823
+    m_Key: level2.quantity.unit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564824
+    m_Key: level2.lab.finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564825
+    m_Key: level2.lab.elapsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564826
+    m_Key: level2.lab.temperature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564827
+    m_Key: level2.status.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564828
+    m_Key: level2.status.water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564829
+    m_Key: level2.status.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564830
+    m_Key: level2.status.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564831
+    m_Key: level2.status.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564832
+    m_Key: level2.status.ratio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564833
+    m_Key: level2.status.overflow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564834
+    m_Key: level2.result.success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564835
+    m_Key: level2.result.failure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564836
+    m_Key: level2.result.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564837
+    m_Key: level2.result.short.success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564838
+    m_Key: level2.result.short.failure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564839
+    m_Key: level2.result.score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564840
+    m_Key: level2.result.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564841
+    m_Key: level2.result.stars
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564842
+    m_Key: level2.result.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564843
+    m_Key: level2.result.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564844
+    m_Key: level2.details.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564845
+    m_Key: level2.details.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564846
+    m_Key: level2.details.order.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564847
+    m_Key: level2.details.order.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564848
+    m_Key: level2.details.ratio.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564849
+    m_Key: level2.details.ratio.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564850
+    m_Key: level2.details.volume.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564851
+    m_Key: level2.details.volume.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564852
+    m_Key: level2.details.time.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564853
+    m_Key: level2.details.time.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564854
+    m_Key: level2.details.heat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564855
+    m_Key: level2.details.observation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564856
+    m_Key: level2.details.safety
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

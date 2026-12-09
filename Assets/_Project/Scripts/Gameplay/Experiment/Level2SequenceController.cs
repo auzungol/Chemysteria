@@ -1,0 +1,1328 @@
+using System;
+using System.Collections;
+using System.Text;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public sealed class Level2SequenceController : MonoBehaviour
+{
+    private const float WaterPerSulfurTrioxideMl = 0.443f;
+    private const float BeakerLimitMl = 60f;
+    private const float TimeTargetSeconds = 180f;
+    private const float TimeFailureSeconds = 240f;
+
+    [SerializeField] private Sprite assistantSprite;
+    [SerializeField] private Sprite waterSprite;
+    [SerializeField] private Sprite sulfurTrioxideSprite;
+    [SerializeField] private Sprite beakerSprite;
+    [SerializeField] private Sprite laboratoryBackgroundSprite;
+
+    private GameObject _flowRoot;
+    private GameObject _tutorialView;
+    private GameObject _labView;
+    private GameObject _quantityOverlay;
+    private GameObject _waitOverlay;
+    private GameObject _resultsView;
+    private GameObject _hintPanel;
+    private GameObject _detailsPanel;
+    private GameObject _fxRoot;
+    private Transform _waitMistLayer;
+
+    private TMP_Text _tutorialHeader;
+    private TMP_Text _tutorialTitle;
+    private TMP_Text _tutorialBody;
+    private TMP_Text _tutorialImageLabel;
+    private TMP_Text _tutorialPage;
+    private TMP_Text _tutorialNextLabel;
+    private Image _tutorialImage;
+    private TMP_Text _hintText;
+    private TMP_Text _quantityTitle;
+    private TMP_Text _quantityInstruction;
+    private TMP_Text _quantityMaterial;
+    private TMP_Text _quantityValue;
+    private TMP_Text _quantityUnit;
+    private TMP_Text _quantityConfirmLabel;
+    private TMP_Text _quantityCancelLabel;
+    private TMP_Text _reactionStatus;
+    private TMP_Text _temperatureValue;
+    private TMP_Text _elapsedValue;
+    private TMP_Text _waitValue;
+    private TMP_Text _waitCaption;
+    private TMP_Text _finishLabel;
+    private TMP_Text _detailsButtonLabel;
+    private TMP_Text _detailsTitle;
+    private TMP_Text _detailsBody;
+    private TMP_Text _detailsCloseLabel;
+    private TMP_Text _waterLabel;
+    private TMP_Text _so3Label;
+    private TMP_Text _beakerLabel;
+    private TMP_Text _labTitle;
+    private TMP_Text _formulaText;
+    private TMP_Text _elapsedLabel;
+    private TMP_Text _temperatureLabel;
+    private Image _liquidImage;
+    private Image _beakerImage;
+    private Image _waterSourceImage;
+    private Image _so3SourceImage;
+    private Image _heatGlow;
+    private RectTransform _beakerAssembly;
+    private Slider _quantitySlider;
+    private CommonResultsPanel _commonResultsPanel;
+    private Button _tutorialNextButton;
+    private Button _assistantHintButton;
+    private Button _finishButton;
+    private Button _quantityConfirmButton;
+    private Button _quantityCancelButton;
+    private Button _detailsButton;
+    private Button _detailsCloseButton;
+
+    private Sprite _softMistSprite;
+    private Sprite _whiteSprite;
+    private Level2MaterialKind _pendingMaterial;
+    private int _tutorialIndex;
+    private int _hintIndex = -1;
+    private float _waterMl;
+    private float _so3Ml;
+    private float _lastReactedMoles;
+    private float _reactionHeatKj;
+    private float _temperatureC = 22f;
+    private float _labStartedAt;
+    private float _elapsedSeconds;
+    private bool _orderCorrect = true;
+    private bool _overflowed;
+    private bool _isLocked;
+    private bool _listenersBound;
+    private bool _hasReacted;
+    private readonly StringBuilder _detailBuilder = new StringBuilder();
+
+    public void Begin()
+    {
+        if (_softMistSprite == null)
+            _softMistSprite = CreateSoftMistSprite();
+        StartCoroutine(InitializeFlow());
+    }
+
+#if UNITY_EDITOR
+    public void BuildEditableInterface(Transform canvas, Sprite assistant, Sprite water, Sprite so3,
+        Sprite beaker, Sprite background, CommonResultsPanel resultsPrefab)
+    {
+        assistantSprite = assistant;
+        waterSprite = water;
+        sulfurTrioxideSprite = so3;
+        beakerSprite = beaker;
+        laboratoryBackgroundSprite = background;
+        UnityEditor.Undo.RecordObject(this, "Assign Level 2 artwork");
+        UnityEditor.EditorUtility.SetDirty(this);
+
+        Transform existing = canvas.Find("Level2Flow");
+        if (existing == null)
+        {
+            _whiteSprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            BuildInterface(canvas, resultsPrefab);
+            SetEditorPreviewText();
+            _flowRoot.SetActive(false);
+            UnityEditor.EditorUtility.SetDirty(_flowRoot);
+        }
+        else
+        {
+            SetGeneratedChildActive(existing, "LaboratoryView/BeakerAssembly");
+            SetGeneratedChildActive(existing, "LaboratoryView/WaterSource");
+            SetGeneratedChildActive(existing, "LaboratoryView/SO3Source");
+            SetGeneratedChildActive(existing, "LaboratoryView/QuantityOverlay/QuantityPanel/AmountSlider");
+            SetGeneratedChildInactive(existing, "LaboratoryView/LabTitle");
+            SetGeneratedChildInactive(existing, "LaboratoryView/ReactionEquation");
+            SetGeneratedChildInactive(existing, "LaboratoryView/BeakerLabel");
+            SetGeneratedChildInactive(existing, "LaboratoryView/ReactionStatus");
+            SetGeneratedStretch(existing, "LaboratoryView/QuantityOverlay");
+            SetGeneratedStretch(existing, "LaboratoryView/WaitOverlay");
+            SetGeneratedImageSprite(existing, "TutorialView/TutorialCard", UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Common/panel.png"));
+            SetGeneratedImageSprite(existing, "TutorialView/TutorialCard/LessonImage/Icon", assistant);
+            SetGeneratedImageSprite(existing, "LaboratoryView/BeakerAssembly/MainBeaker", beaker);
+            EnsureGeneratedDropTarget(existing);
+            SetGeneratedImageSprite(existing, "LaboratoryView/WaterSource/MaterialIcon", water);
+            SetGeneratedImageSprite(existing, "LaboratoryView/SO3Source/MaterialIcon", so3);
+            SetGeneratedImageColor(existing.Find("LaboratoryView/WaitOverlay/WaitBlocker"),
+                new Color(0.12f, 0.07f, 0.20f, 0.28f));
+            EnsureGeneratedSliderVisibility(existing);
+            EnsureGeneratedHeatGlow(existing);
+            UnityEditor.EditorUtility.SetDirty(existing.gameObject);
+        }
+    }
+
+    private static void SetGeneratedChildActive(Transform root, string path)
+    {
+        Transform child = root.Find(path);
+        if (child != null)
+            child.gameObject.SetActive(true);
+    }
+
+    private static void SetGeneratedChildInactive(Transform root, string path)
+    {
+        Transform child = root.Find(path);
+        if (child != null)
+            child.gameObject.SetActive(false);
+    }
+
+    private static void SetGeneratedStretch(Transform root, string path)
+    {
+        Transform child = root.Find(path);
+        if (child == null)
+            return;
+        RectTransform rect = child.GetComponent<RectTransform>();
+        if (rect != null)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+    }
+
+    private static void SetGeneratedImageSprite(Transform root, string path, Sprite sprite)
+    {
+        Transform child = root.Find(path);
+        Image image = child != null ? child.GetComponent<Image>() : null;
+        if (image != null && sprite != null)
+            image.sprite = sprite;
+    }
+
+    private static void EnsureGeneratedHeatGlow(Transform root)
+    {
+        Transform assembly = root.Find("LaboratoryView/BeakerAssembly");
+        if (assembly == null || assembly.Find("HeatGlow") != null)
+            return;
+        GameObject glowObject = new GameObject("HeatGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        glowObject.layer = 5;
+        RectTransform rect = (RectTransform)glowObject.transform;
+        rect.SetParent(assembly, false);
+        rect.anchorMin = new Vector2(0.08f, 0.02f);
+        rect.anchorMax = new Vector2(0.92f, 0.92f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        Image glow = glowObject.GetComponent<Image>();
+        glow.sprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+        glow.color = new Color(1f, 0.54f, 0.12f, 0f);
+        glow.raycastTarget = false;
+        UnityEditor.EditorUtility.SetDirty(glowObject);
+    }
+
+    private static void EnsureGeneratedDropTarget(Transform root)
+    {
+        Transform beaker = root.Find("LaboratoryView/BeakerAssembly/MainBeaker");
+        if (beaker == null)
+            return;
+        UnityEditor.GameObjectUtility.RemoveMonoBehavioursWithMissingScript(beaker.gameObject);
+        Level2DropTarget[] staleTargets = beaker.GetComponents<Level2DropTarget>();
+        for (int i = 0; i < staleTargets.Length; i++)
+            if (staleTargets[i] != null)
+                UnityEditor.Undo.DestroyObjectImmediate(staleTargets[i]);
+        UnityEditor.Undo.AddComponent<Level2DropTarget>(beaker.gameObject);
+        UnityEditor.EditorUtility.SetDirty(beaker.gameObject);
+    }
+
+    private static void EnsureGeneratedSliderVisibility(Transform root)
+    {
+        Transform sliderRoot = root.Find("LaboratoryView/QuantityOverlay/QuantityPanel/AmountSlider");
+        if (sliderRoot == null)
+            return;
+        RectTransform sliderRect = sliderRoot.GetComponent<RectTransform>();
+        if (sliderRect != null)
+        {
+            sliderRect.sizeDelta = new Vector2(420f, 64f);
+            UnityEditor.EditorUtility.SetDirty(sliderRect);
+        }
+        Transform track = sliderRoot.Find("Track");
+        SetGeneratedRect(track, new Vector2(0f, 0.24f), new Vector2(1f, 0.76f));
+        SetGeneratedImageColor(track, new Color32(82, 43, 112, 255));
+        Transform fill = sliderRoot.Find("Fill");
+        SetGeneratedRect(fill, new Vector2(0f, 0.36f), new Vector2(1f, 0.64f));
+        SetGeneratedImageColor(fill, new Color32(255, 188, 55, 255));
+        Transform handle = sliderRoot.Find("Handle");
+        if (handle != null)
+        {
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            if (handleRect != null)
+            {
+                handleRect.sizeDelta = new Vector2(56f, 56f);
+                UnityEditor.EditorUtility.SetDirty(handleRect);
+            }
+            SetGeneratedImageColor(handle, new Color32(255, 218, 112, 255));
+        }
+    }
+
+    private static void SetGeneratedRect(Transform target, Vector2 anchorMin, Vector2 anchorMax)
+    {
+        if (target == null)
+            return;
+        RectTransform rect = target.GetComponent<RectTransform>();
+        if (rect == null)
+            return;
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        UnityEditor.EditorUtility.SetDirty(rect);
+    }
+
+    private static void SetGeneratedImageColor(Transform target, Color color)
+    {
+        Image image = target != null ? target.GetComponent<Image>() : null;
+        if (image == null)
+            return;
+        image.color = color;
+        UnityEditor.EditorUtility.SetDirty(image);
+    }
+
+    private void SetEditorPreviewText()
+    {
+        _tutorialHeader.text = "LEVEL 2 · SULFURIC ACID";
+        _tutorialPage.text = "CARD 1 / 3";
+        _tutorialTitle.text = "Meet the reaction";
+        _tutorialBody.text = "In this virtual model, water and sulfur trioxide (SO₃) form sulfuric acid (H₂SO₄). The reaction releases heat.";
+        _tutorialImageLabel.text = "SO₃ + H₂O → H₂SO₄";
+        _tutorialNextLabel.text = "Next";
+        _labTitle.text = "Sulfuric acid simulation";
+        _formulaText.text = "SO₃ + H₂O → H₂SO₄ + heat";
+        _elapsedLabel.text = "TIME";
+        _temperatureLabel.text = "TEMP";
+        _reactionStatus.text = "Place water in the beaker first.";
+        _waterLabel.text = "Water · H₂O";
+        _so3Label.text = "Sulfur trioxide · SO₃";
+        _beakerLabel.text = "Main reaction beaker";
+        _quantityTitle.text = "Add a material";
+        _quantityInstruction.text = "Choose the amount for this addition.";
+        _quantityConfirmLabel.text = "Add";
+        _quantityCancelLabel.text = "Cancel";
+        _hintText.text = "Begin with water in the beaker.";
+        _finishLabel.text = "Finish experiment";
+        _detailsButtonLabel.text = "View details";
+        _detailsTitle.text = "Experiment feedback";
+        _detailsBody.text = "Correct order: water first, then add SO₃ slowly.\n\nTarget guide: about 0.44 mL water per 1 mL liquid SO₃.\n\nThis SO₃ + water demonstration is virtual only.";
+        _detailsCloseLabel.text = "Close";
+    }
+#endif
+
+    private IEnumerator InitializeFlow()
+    {
+        yield return LocalizationSettings.InitializationOperation;
+        yield return null;
+
+        Canvas canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+        {
+            Debug.LogError("Level 2 cannot start because the scene has no Canvas.");
+            yield break;
+        }
+        Transform root = canvas.transform.Find("Level2Flow");
+        if (root == null)
+        {
+            Debug.LogError("Level2Flow was not installed in the Laboratory scene.");
+            yield break;
+        }
+
+        BindInterface(root);
+        SetLocalized(_labTitle, "level2.lab.title");
+        SetLocalized(_formulaText, "level2.lab.equation");
+        SetLocalized(_elapsedLabel, "level2.lab.elapsed");
+        SetLocalized(_temperatureLabel, "level2.lab.temperature");
+        SetLocalized(_finishLabel, "level2.lab.finish");
+        SetLocalized(_waterLabel, "level2.material.water");
+        SetLocalized(_so3Label, "level2.material.so3");
+        SetLocalized(_beakerLabel, "level2.material.beaker");
+        if (_softMistSprite == null)
+            _softMistSprite = CreateSoftMistSprite();
+        if (_heatGlow != null)
+            _heatGlow.sprite = _softMistSprite;
+        _tutorialIndex = 0;
+        ShowTutorialCard(0);
+    }
+
+    private void BindInterface(Transform root)
+    {
+        _flowRoot = root.gameObject;
+        _tutorialView = root.Find("TutorialView").gameObject;
+        _labView = root.Find("LaboratoryView").gameObject;
+        _quantityOverlay = root.Find("LaboratoryView/QuantityOverlay").gameObject;
+        _waitOverlay = root.Find("LaboratoryView/WaitOverlay").gameObject;
+        _resultsView = root.Find("ResultsView").gameObject;
+        _hintPanel = root.Find("LaboratoryView/AssistantHintPanel").gameObject;
+        _detailsPanel = root.Find("ResultsView/DetailsOverlay").gameObject;
+        _waitMistLayer = EnsureWaitMistLayer(_waitOverlay.transform);
+
+        Transform tutorialCard = root.Find("TutorialView/TutorialCard");
+        _tutorialHeader = FindText(tutorialCard, "Header");
+        _tutorialTitle = FindText(tutorialCard, "CardTitle");
+        _tutorialBody = FindText(tutorialCard, "CardBody");
+        _tutorialImageLabel = FindText(tutorialCard, "LessonImage/Caption");
+        _tutorialImage = tutorialCard.Find("LessonImage/Icon").GetComponent<Image>();
+        _tutorialPage = FindText(tutorialCard, "Page");
+        _tutorialNextButton = tutorialCard.Find("NextButton").GetComponent<Button>();
+        _tutorialNextLabel = FindText(tutorialCard, "NextButton/NextButtonLabel");
+
+        Transform lab = root.Find("LaboratoryView");
+        Transform fxRoot = lab.Find("Level2MistFX");
+        if (fxRoot == null)
+        {
+            _fxRoot = CreateObject("Level2MistFX", lab, true);
+            Stretch(_fxRoot.GetComponent<RectTransform>());
+        }
+        else
+        {
+            _fxRoot = fxRoot.gameObject;
+            _fxRoot.SetActive(true);
+            Stretch(_fxRoot.GetComponent<RectTransform>());
+        }
+        _labTitle = FindText(lab, "LabTitle");
+        _formulaText = FindText(lab, "ReactionEquation");
+        if (_labTitle != null)
+            _labTitle.gameObject.SetActive(false);
+        if (_formulaText != null)
+            _formulaText.gameObject.SetActive(false);
+        _reactionStatus = FindText(lab, "ReactionStatus");
+        _temperatureLabel = FindText(lab, "TemperaturePanel/TemperatureLabel");
+        _temperatureValue = FindText(lab, "TemperaturePanel/TemperatureValue");
+        _elapsedLabel = FindText(lab, "ElapsedPanel/ElapsedLabel");
+        _elapsedValue = FindText(lab, "ElapsedPanel/ElapsedValue");
+        _finishButton = lab.Find("FinishButton").GetComponent<Button>();
+        _finishLabel = FindText(lab, "FinishButton/FinishButtonLabel");
+        _assistantHintButton = lab.Find("AssistantHintButton").GetComponent<Button>();
+        _hintText = FindText(lab, "AssistantHintPanel/HintText");
+        _waterLabel = FindText(lab, "WaterSource/MaterialLabel");
+        _so3Label = FindText(lab, "SO3Source/MaterialLabel");
+        _beakerLabel = FindText(lab, "BeakerLabel");
+        if (_beakerLabel != null)
+            _beakerLabel.gameObject.SetActive(false);
+        _beakerImage = lab.Find("BeakerAssembly/MainBeaker").GetComponent<Image>();
+        _beakerAssembly = lab.Find("BeakerAssembly").GetComponent<RectTransform>();
+        _liquidImage = lab.Find("BeakerAssembly/Liquid").GetComponent<Image>();
+        _liquidImage.transform.SetAsLastSibling();
+        _whiteSprite = _liquidImage.sprite;
+        _waterSourceImage = lab.Find("WaterSource/MaterialIcon").GetComponent<Image>();
+        _so3SourceImage = lab.Find("SO3Source/MaterialIcon").GetComponent<Image>();
+        _fxRoot.transform.SetSiblingIndex(lab.Find("SO3Source").GetSiblingIndex() + 1);
+        _heatGlow = lab.Find("BeakerAssembly/HeatGlow").GetComponent<Image>();
+
+        Transform quantity = root.Find("LaboratoryView/QuantityOverlay/QuantityPanel");
+        _quantityTitle = FindText(quantity, "Title");
+        _quantityInstruction = FindText(quantity, "Instruction");
+        _quantityMaterial = FindText(quantity, "MaterialName");
+        _quantityValue = FindText(quantity, "AmountValue");
+        _quantityUnit = FindText(quantity, "AmountUnit");
+        _quantitySlider = quantity.Find("AmountSlider").GetComponent<Slider>();
+        _quantityConfirmButton = quantity.Find("ConfirmButton").GetComponent<Button>();
+        _quantityConfirmLabel = FindText(quantity, "ConfirmButton/ConfirmButtonLabel");
+        _quantityCancelButton = quantity.Find("CancelButton").GetComponent<Button>();
+        _quantityCancelLabel = FindText(quantity, "CancelButton/CancelButtonLabel");
+        _waitValue = FindText(root.Find("LaboratoryView/WaitOverlay"), "WaitClock/Seconds");
+        _waitCaption = FindText(root.Find("LaboratoryView/WaitOverlay"), "WaitCaption");
+
+        Transform resultsInstance = root.Find("ResultsView/CommonResultsPanel");
+        _commonResultsPanel = resultsInstance.GetComponent<CommonResultsPanel>();
+        _detailsButton = root.Find("ResultsView/DetailsButton").GetComponent<Button>();
+        _detailsButtonLabel = FindText(root.Find("ResultsView/DetailsButton"), "DetailsButtonLabel");
+        Transform details = root.Find("ResultsView/DetailsOverlay/DetailsPanel");
+        _detailsTitle = FindText(details, "Title");
+        _detailsBody = FindText(details, "Body");
+        _detailsCloseButton = details.Find("CloseButton").GetComponent<Button>();
+        _detailsCloseLabel = FindText(details, "CloseButton/CloseButtonLabel");
+
+        if (_listenersBound)
+            return;
+        _tutorialNextButton.onClick.AddListener(AdvanceTutorial);
+        _assistantHintButton.onClick.AddListener(ShowNextHint);
+        _finishButton.onClick.AddListener(FinishExperiment);
+        _quantitySlider.onValueChanged.AddListener(UpdateAmountValue);
+        _quantityConfirmButton.onClick.AddListener(ConfirmMaterialAddition);
+        _quantityCancelButton.onClick.AddListener(CancelMaterialAddition);
+        _detailsButton.onClick.AddListener(() => _detailsPanel.SetActive(true));
+        _detailsCloseButton.onClick.AddListener(() => _detailsPanel.SetActive(false));
+        _commonResultsPanel.SetContinueAction(() => SceneManager.LoadScene("LevelMap"));
+        _listenersBound = true;
+    }
+
+    private Transform EnsureWaitMistLayer(Transform waitOverlay)
+    {
+        Transform layer = waitOverlay.Find("ReactionMistLayer");
+        if (layer == null)
+        {
+            GameObject layerObject = CreateObject("ReactionMistLayer", waitOverlay, true);
+            layer = layerObject.transform;
+            Stretch(layer.GetComponent<RectTransform>());
+        }
+        Transform clock = waitOverlay.Find("WaitClock");
+        if (clock != null)
+            layer.SetSiblingIndex(clock.GetSiblingIndex());
+        return layer;
+    }
+
+    private void MoveExistingMistToWaitLayer()
+    {
+        if (_fxRoot == null || _waitMistLayer == null)
+            return;
+        for (int i = _fxRoot.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = _fxRoot.transform.GetChild(i);
+            if (child.name == "MistPuff")
+                child.SetParent(_waitMistLayer, true);
+        }
+    }
+
+    private void BuildInterface(Transform canvas, CommonResultsPanel resultsPrefab)
+    {
+        _flowRoot = CreateObject("Level2Flow", canvas, true);
+        Stretch(_flowRoot.GetComponent<RectTransform>());
+        _tutorialView = CreateView("TutorialView", _flowRoot.transform);
+        _labView = CreateView("LaboratoryView", _flowRoot.transform);
+        _resultsView = CreateView("ResultsView", _flowRoot.transform);
+        BuildTutorialView();
+        BuildLaboratoryView();
+        BuildResultsView(resultsPrefab);
+        BindInterface(_flowRoot.transform);
+        _tutorialView.SetActive(true);
+        _labView.SetActive(false);
+        _resultsView.SetActive(false);
+    }
+
+    private void BuildTutorialView()
+    {
+        Image background = CreateImage("TutorialBackground", _tutorialView.transform, Color.white,
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(background.rectTransform);
+        background.sprite = laboratoryBackgroundSprite;
+        background.preserveAspect = true;
+        Image shade = CreateImage("TutorialShade", _tutorialView.transform, new Color(0.12f, 0.06f, 0.19f, 0.25f),
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(shade.rectTransform);
+        Image panel = CreateImage("TutorialCard", _tutorialView.transform, Color.white,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1220, 820));
+        panel.sprite = LoadProjectSprite("Assets/_Project/Sprites/Common/panel.png");
+        panel.type = Image.Type.Simple;
+        panel.preserveAspect = true;
+        Transform card = panel.transform;
+        _tutorialHeader = CreateText("Header", card, new Vector2(0.16f, 0.78f), new Vector2(0.84f, 0.89f),
+            Vector2.zero, Vector2.zero, 30, new Color32(255, 224, 145, 255), TextAlignmentOptions.Center);
+        _tutorialPage = CreateText("Page", card, new Vector2(0.2f, 0.72f), new Vector2(0.8f, 0.77f),
+            Vector2.zero, Vector2.zero, 16, new Color32(228, 214, 250, 255), TextAlignmentOptions.Center);
+        _tutorialTitle = CreateText("CardTitle", card, new Vector2(0.3f, 0.60f), new Vector2(0.88f, 0.69f),
+            Vector2.zero, Vector2.zero, 34, new Color32(255, 224, 145, 255), TextAlignmentOptions.Left);
+        Image lessonFrame = CreateImage("LessonImage", card, new Color(1, 1, 1, 0),
+            new Vector2(0.23f, 0.5f), new Vector2(0.23f, 0.5f), new Vector2(0, 0), new Vector2(280, 350));
+        _tutorialImage = CreateImage("Icon", lessonFrame.transform, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(_tutorialImage.rectTransform);
+        _tutorialImage.preserveAspect = true;
+        _tutorialImageLabel = CreateText("Caption", lessonFrame.transform, new Vector2(-0.35f, -0.30f), new Vector2(1.35f, 0.05f),
+            new Vector2(0, -14), new Vector2(0, 34), 18, new Color32(255, 224, 145, 255), TextAlignmentOptions.Center);
+        _tutorialBody = CreateText("CardBody", card, new Vector2(0.38f, 0.36f), new Vector2(0.88f, 0.58f),
+            Vector2.zero, Vector2.zero, 23, new Color32(250, 237, 220, 255), TextAlignmentOptions.TopLeft);
+        _tutorialBody.textWrappingMode = TextWrappingModes.Normal;
+        Button next = CreateButton("NextButton", card, Color.white, new Vector2(0.68f, 0.20f), new Vector2(0.68f, 0.20f),
+            Vector2.zero, new Vector2(330, 80), new Color32(61, 28, 92, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
+        _tutorialNextButton = next;
+        _tutorialNextLabel = FindText(next.transform, "NextButtonLabel");
+    }
+
+    private void BuildLaboratoryView()
+    {
+        Image background = CreateImage("LaboratoryBackground", _labView.transform, Color.white,
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(background.rectTransform);
+        background.sprite = laboratoryBackgroundSprite;
+        background.preserveAspect = true;
+
+        _labTitle = CreateText("LabTitle", _labView.transform, new Vector2(0.28f, 0.90f), new Vector2(0.72f, 0.97f),
+            Vector2.zero, Vector2.zero, 28, new Color32(69, 30, 92, 255), TextAlignmentOptions.Center);
+        _formulaText = CreateText("ReactionEquation", _labView.transform, new Vector2(0.36f, 0.84f), new Vector2(0.64f, 0.89f),
+            Vector2.zero, Vector2.zero, 22, new Color32(69, 30, 92, 255), TextAlignmentOptions.Center);
+        _reactionStatus = CreateText("ReactionStatus", _labView.transform, new Vector2(0.28f, 0.78f), new Vector2(0.72f, 0.83f),
+            Vector2.zero, Vector2.zero, 19, new Color32(69, 30, 92, 255), TextAlignmentOptions.Center);
+        _reactionStatus.gameObject.SetActive(false);
+
+        CreateClockTextPanel(_labView.transform, "ElapsedPanel", "ElapsedLabel", "ElapsedValue",
+            new Vector2(0.84f, 0.91f), new Vector2(0.96f, 0.98f));
+        _elapsedLabel = FindText(_labView.transform, "ElapsedPanel/ElapsedLabel");
+        _elapsedValue = FindText(_labView.transform, "ElapsedPanel/ElapsedValue");
+        CreateClockTextPanel(_labView.transform, "TemperaturePanel", "TemperatureLabel", "TemperatureValue",
+            new Vector2(0.83f, 0.77f), new Vector2(0.96f, 0.84f));
+        _temperatureLabel = FindText(_labView.transform, "TemperaturePanel/TemperatureLabel");
+        _temperatureValue = FindText(_labView.transform, "TemperaturePanel/TemperatureValue");
+
+        Transform assembly = CreateObject("BeakerAssembly", _labView.transform, true).transform;
+        RectTransform assemblyRect = (RectTransform)assembly;
+        assemblyRect.anchorMin = assemblyRect.anchorMax = new Vector2(0.5f, 0.52f);
+        assemblyRect.sizeDelta = new Vector2(320, 430);
+        _heatGlow = CreateImage("HeatGlow", assembly, new Color(1f, 0.54f, 0.12f, 0f),
+            new Vector2(0.08f, 0.02f), new Vector2(0.92f, 0.92f), Vector2.zero, Vector2.zero);
+        Stretch(_heatGlow.rectTransform);
+        _heatGlow.sprite = _whiteSprite;
+        _heatGlow.raycastTarget = false;
+        _liquidImage = CreateImage("Liquid", assembly, new Color32(92, 194, 250, 215),
+            new Vector2(0.22f, 0.08f), new Vector2(0.78f, 0.08f), Vector2.zero, Vector2.zero);
+        _liquidImage.type = Image.Type.Simple;
+        _liquidImage.raycastTarget = false;
+        _liquidImage.rectTransform.pivot = new Vector2(0.5f, 0f);
+        Image beaker = CreateImage("MainBeaker", assembly, Color.white, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(beaker.rectTransform);
+        beaker.sprite = beakerSprite;
+        beaker.preserveAspect = true;
+        beaker.raycastTarget = true;
+        beaker.gameObject.AddComponent<Level2DropTarget>();
+        _beakerImage = beaker;
+        _beakerLabel = CreateText("BeakerLabel", _labView.transform, new Vector2(0.38f, 0.27f), new Vector2(0.62f, 0.32f),
+            Vector2.zero, Vector2.zero, 19, new Color32(69, 30, 92, 255), TextAlignmentOptions.Center);
+        _beakerLabel.gameObject.SetActive(false);
+        _fxRoot = CreateObject("Level2MistFX", _labView.transform, true);
+        Stretch(_fxRoot.GetComponent<RectTransform>());
+
+        _waterSourceImage = BuildMaterialSource("WaterSource", waterSprite, Level2MaterialKind.Water,
+            new Vector2(0.20f, 0.18f), new Vector2(190, 220));
+        _waterLabel = FindText(_labView.transform, "WaterSource/MaterialLabel");
+        _so3SourceImage = BuildMaterialSource("SO3Source", sulfurTrioxideSprite, Level2MaterialKind.SulfurTrioxide,
+            new Vector2(0.80f, 0.18f), new Vector2(190, 220));
+        _so3Label = FindText(_labView.transform, "SO3Source/MaterialLabel");
+
+        GameObject hint = CreatePanel("AssistantHintPanel", _labView.transform, new Vector2(0.18f, 0.84f), new Vector2(0.18f, 0.84f),
+            new Vector2(370, 160), new Color32(63, 29, 94, 242));
+        _hintPanel = hint;
+        _hintText = CreateText("HintText", hint.transform, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f),
+            Vector2.zero, Vector2.zero, 18, new Color32(255, 247, 230, 255), TextAlignmentOptions.Center);
+        _hintPanel.SetActive(false);
+        _assistantHintButton = CreateButton("AssistantHintButton", _labView.transform, Color.white,
+            new Vector2(0.08f, 0.89f), new Vector2(0.08f, 0.89f), Vector2.zero, new Vector2(100, 100),
+            Color.white, "Assets/_Project/Sprites/Buttons/empty.png");
+        Image portrait = CreateImage("AssistantPortrait", _assistantHintButton.transform, Color.white,
+            new Vector2(0.18f, 0.18f), new Vector2(0.82f, 0.82f), Vector2.zero, Vector2.zero);
+        portrait.rectTransform.offsetMin = portrait.rectTransform.offsetMax = Vector2.zero;
+        portrait.sprite = assistantSprite;
+        portrait.preserveAspect = true;
+        portrait.raycastTarget = false;
+        _assistantHintButton.GetComponentInChildren<TMP_Text>().text = string.Empty;
+
+        _finishButton = CreateButton("FinishButton", _labView.transform, Color.white,
+            new Vector2(0.86f, 0.10f), new Vector2(0.86f, 0.10f), Vector2.zero, new Vector2(280, 72),
+            new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
+        _finishLabel = FindText(_finishButton.transform, "FinishButtonLabel");
+        BuildQuantityOverlay();
+        BuildWaitOverlay();
+    }
+
+    private Image BuildMaterialSource(string name, Sprite sprite, Level2MaterialKind kind, Vector2 anchor, Vector2 size)
+    {
+        Transform source = CreateObject(name, _labView.transform, true).transform;
+        RectTransform rect = (RectTransform)source;
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.sizeDelta = size;
+        Image image = CreateImage("MaterialIcon", source, Color.white, new Vector2(0.1f, 0.22f), new Vector2(0.9f, 1f),
+            Vector2.zero, Vector2.zero);
+        image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = true;
+        image.gameObject.AddComponent<CanvasGroup>();
+        image.gameObject.AddComponent<Button>();
+        Level2MaterialDrag drag = image.gameObject.AddComponent<Level2MaterialDrag>();
+        drag.Configure(kind);
+        CreateText("MaterialLabel", source, Vector2.zero, new Vector2(1, 0.22f), new Vector2(0, -8), Vector2.zero,
+            19, new Color32(69, 30, 92, 255), TextAlignmentOptions.Center);
+        return image;
+    }
+
+    private void BuildQuantityOverlay()
+    {
+        _quantityOverlay = CreateObject("QuantityOverlay", _labView.transform, false);
+        Stretch(_quantityOverlay.GetComponent<RectTransform>());
+        Image blocker = CreateImage("ModalBlocker", _quantityOverlay.transform, new Color(0.08f, 0.04f, 0.16f, 0.50f),
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(blocker.rectTransform);
+        blocker.raycastTarget = true;
+        GameObject panel = CreatePanel("QuantityPanel", _quantityOverlay.transform, new Vector2(0.79f, 0.53f),
+            new Vector2(0.79f, 0.53f), new Vector2(590, 520), new Color32(255, 246, 230, 255));
+        panel.GetComponent<Image>().sprite = LoadProjectSprite("Assets/_Project/Sprites/Common/panel.png");
+        panel.GetComponent<Image>().preserveAspect = true;
+        Transform p = panel.transform;
+        _quantityTitle = CreateText("Title", p, new Vector2(0.12f, 0.80f), new Vector2(0.88f, 0.94f), Vector2.zero,
+            Vector2.zero, 30, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
+        _quantityInstruction = CreateText("Instruction", p, new Vector2(0.12f, 0.71f), new Vector2(0.88f, 0.80f), Vector2.zero,
+            Vector2.zero, 19, new Color32(84, 63, 99, 255), TextAlignmentOptions.Center);
+        _quantityMaterial = CreateText("MaterialName", p, new Vector2(0.15f, 0.58f), new Vector2(0.85f, 0.69f), Vector2.zero,
+            Vector2.zero, 25, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
+        _quantityValue = CreateText("AmountValue", p, new Vector2(0.26f, 0.48f), new Vector2(0.68f, 0.58f), Vector2.zero,
+            Vector2.zero, 27, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
+        _quantityUnit = CreateText("AmountUnit", p, new Vector2(0.68f, 0.48f), new Vector2(0.78f, 0.58f), Vector2.zero,
+            Vector2.zero, 20, new Color32(84, 63, 99, 255), TextAlignmentOptions.Left);
+        BuildAmountSlider(p);
+        _quantityCancelButton = CreateButton("CancelButton", p, Color.white, new Vector2(0.30f, 0.19f), new Vector2(0.30f, 0.19f),
+            Vector2.zero, new Vector2(190, 68), new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/button frame.png");
+        _quantityCancelLabel = FindText(_quantityCancelButton.transform, "CancelButtonLabel");
+        _quantityConfirmButton = CreateButton("ConfirmButton", p, Color.white, new Vector2(0.70f, 0.19f), new Vector2(0.70f, 0.19f),
+            Vector2.zero, new Vector2(190, 68), new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
+        _quantityConfirmLabel = FindText(_quantityConfirmButton.transform, "ConfirmButtonLabel");
+    }
+
+    private void BuildAmountSlider(Transform parent)
+    {
+        GameObject root = CreateObject("AmountSlider", parent, true);
+        RectTransform rect = (RectTransform)root.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.39f);
+        rect.sizeDelta = new Vector2(420, 64);
+        Image background = CreateImage("Track", root.transform, new Color32(82, 43, 112, 255),
+            new Vector2(0f, 0.34f), new Vector2(1f, 0.66f), Vector2.zero, Vector2.zero);
+        Stretch(background.rectTransform);
+        Image fill = CreateImage("Fill", root.transform, new Color32(255, 188, 55, 255),
+            new Vector2(0, 0.43f), new Vector2(1, 0.57f), Vector2.zero, Vector2.zero);
+        Image handle = CreateImage("Handle", root.transform, new Color32(255, 218, 112, 255),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48, 48));
+        Slider slider = root.AddComponent<Slider>();
+        slider.fillRect = fill.rectTransform;
+        slider.handleRect = handle.rectTransform;
+        slider.targetGraphic = handle;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.minValue = 0.5f;
+        slider.maxValue = 50f;
+        slider.wholeNumbers = false;
+        slider.value = 4.5f;
+        _quantitySlider = slider;
+    }
+
+    private void BuildWaitOverlay()
+    {
+        _waitOverlay = CreateObject("WaitOverlay", _labView.transform, false);
+        Stretch(_waitOverlay.GetComponent<RectTransform>());
+        Image blocker = CreateImage("WaitBlocker", _waitOverlay.transform, new Color(0.12f, 0.07f, 0.20f, 0.28f),
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(blocker.rectTransform);
+        blocker.raycastTarget = true;
+        Image clock = CreateImage("WaitClock", _waitOverlay.transform, new Color32(98, 55, 140, 255),
+            new Vector2(0.5f, 0.56f), new Vector2(0.5f, 0.56f), Vector2.zero, new Vector2(150, 150));
+        clock.sprite = LoadProjectSprite("Assets/_Project/Sprites/Buttons/empty.png");
+        clock.preserveAspect = true;
+        Image handA = CreateImage("ClockHandMinute", clock.transform, Color.white, new Vector2(0.48f, 0.52f),
+            new Vector2(0.54f, 0.82f), Vector2.zero, Vector2.zero);
+        Image handB = CreateImage("ClockHandHour", clock.transform, new Color32(255, 220, 138, 255),
+            new Vector2(0.51f, 0.48f), new Vector2(0.80f, 0.54f), Vector2.zero, Vector2.zero);
+        _waitValue = CreateText("Seconds", clock.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0, -28), new Vector2(130, 42), 25, Color.white, TextAlignmentOptions.Center);
+        _waitCaption = CreateText("WaitCaption", _waitOverlay.transform, new Vector2(0.30f, 0.40f),
+            new Vector2(0.70f, 0.48f), Vector2.zero, Vector2.zero, 23, Color.white, TextAlignmentOptions.Center);
+    }
+
+    private void BuildResultsView(CommonResultsPanel prefab)
+    {
+        GameObject resultObject = null;
+#if UNITY_EDITOR
+        if (prefab != null)
+            resultObject = (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab.gameObject);
+#endif
+        if (resultObject == null && prefab != null)
+            resultObject = Instantiate(prefab.gameObject);
+        if (resultObject == null)
+        {
+            Debug.LogError("The shared CommonResultsPanel prefab is missing.");
+            return;
+        }
+        resultObject.name = "CommonResultsPanel";
+        resultObject.transform.SetParent(_resultsView.transform, false);
+        resultObject.SetActive(false);
+        RectTransform panelRect = resultObject.GetComponent<RectTransform>();
+        Stretch(panelRect);
+        _commonResultsPanel = resultObject.GetComponent<CommonResultsPanel>();
+
+        _detailsButton = CreateButton("DetailsButton", _resultsView.transform, Color.white,
+            new Vector2(0.34f, 0.14f), new Vector2(0.34f, 0.14f), Vector2.zero, new Vector2(300, 68),
+            new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/button frame.png");
+        _detailsButtonLabel = FindText(_detailsButton.transform, "DetailsButtonLabel");
+        _detailsPanel = CreatePanel("DetailsOverlay", _resultsView.transform, Vector2.zero, Vector2.one, Vector2.zero,
+            new Color(0.08f, 0.04f, 0.16f, 0.76f));
+        Stretch(_detailsPanel.GetComponent<RectTransform>());
+        _detailsPanel.GetComponent<Image>().raycastTarget = true;
+        GameObject detailsCard = CreatePanel("DetailsPanel", _detailsPanel.transform, new Vector2(0.5f, 0.5f),
+            new Vector2(0.5f, 0.5f), new Vector2(1060, 680), Color.white);
+        detailsCard.GetComponent<Image>().sprite = LoadProjectSprite("Assets/_Project/Sprites/Common/panel.png");
+        detailsCard.GetComponent<Image>().preserveAspect = true;
+        Transform details = detailsCard.transform;
+        _detailsTitle = CreateText("Title", details, new Vector2(0.13f, 0.78f), new Vector2(0.87f, 0.91f), Vector2.zero,
+            Vector2.zero, 32, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
+        _detailsBody = CreateText("Body", details, new Vector2(0.13f, 0.30f), new Vector2(0.87f, 0.75f), Vector2.zero,
+            Vector2.zero, 20, new Color32(65, 30, 98, 255), TextAlignmentOptions.TopLeft);
+        _detailsBody.textWrappingMode = TextWrappingModes.Normal;
+        Button close = CreateButton("CloseButton", details, Color.white, new Vector2(0.5f, 0.15f), new Vector2(0.5f, 0.15f),
+            Vector2.zero, new Vector2(240, 64), new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
+        _detailsCloseButton = close;
+        _detailsCloseLabel = FindText(close.transform, "CloseButtonLabel");
+        _detailsPanel.SetActive(false);
+    }
+
+    private void AdvanceTutorial()
+    {
+        _tutorialIndex++;
+        if (_tutorialIndex >= Level2Content.Cards.Length)
+        {
+            _tutorialView.SetActive(false);
+            _labView.SetActive(true);
+            _labStartedAt = Time.unscaledTime;
+            _waterMl = _so3Ml = _lastReactedMoles = _reactionHeatKj = 0f;
+            _orderCorrect = true;
+            _overflowed = false;
+            _hasReacted = false;
+            _temperatureC = 22f;
+            UpdateLiquid();
+            SetLocalized(_reactionStatus, "level2.status.ready");
+            return;
+        }
+        ShowTutorialCard(_tutorialIndex);
+    }
+
+    private void ShowTutorialCard(int index)
+    {
+        _tutorialView.SetActive(true);
+        _labView.SetActive(false);
+        _resultsView.SetActive(false);
+        _tutorialIndex = Mathf.Clamp(index, 0, Level2Content.Cards.Length - 1);
+        Level2TutorialCard card = Level2Content.Cards[_tutorialIndex];
+        _tutorialPage.text = string.Format("{0} / {1}", _tutorialIndex + 1, Level2Content.Cards.Length);
+        SetLocalized(_tutorialHeader, "level2.tutorial.header");
+        SetLocalized(_tutorialTitle, card.TitleKey);
+        SetLocalized(_tutorialBody, card.BodyKey);
+        SetLocalized(_tutorialImageLabel, card.ImageKey);
+        _tutorialImage.sprite = _tutorialIndex == 0 ? assistantSprite : _tutorialIndex == 1 ? waterSprite : sulfurTrioxideSprite;
+        _tutorialNextLabel.text = "Next";
+        SetLocalized(_tutorialNextLabel, "level2.tutorial.next");
+    }
+
+    public void SelectMaterial(Level2MaterialKind material)
+    {
+        if (_isLocked || !_labView.activeSelf)
+            return;
+        _pendingMaterial = material;
+        _quantityOverlay.SetActive(true);
+        _quantitySlider.value = material == Level2MaterialKind.Water ? 4.5f : 10f;
+        SetLocalized(_quantityTitle, "level2.quantity.title");
+        SetLocalized(_quantityInstruction, "level2.quantity.instruction");
+        SetLocalized(_quantityCancelLabel, "level2.quantity.cancel");
+        SetLocalized(_quantityConfirmLabel, "level2.quantity.confirm");
+        SetLocalized(_quantityUnit, "level2.quantity.unit");
+        SetLocalized(_quantityMaterial, material == Level2MaterialKind.Water ? "level2.material.water" : "level2.material.so3");
+        UpdateAmountValue(_quantitySlider.value);
+    }
+
+    private void UpdateAmountValue(float value)
+    {
+        if (_quantityValue != null)
+            _quantityValue.text = value.ToString("0.0", LocalizationSettings.SelectedLocale != null &&
+                LocalizationSettings.SelectedLocale.Identifier.Code == "tr" ? System.Globalization.CultureInfo.GetCultureInfo("tr-TR") : System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private void CancelMaterialAddition()
+    {
+        _quantityOverlay.SetActive(false);
+    }
+
+    private void ConfirmMaterialAddition()
+    {
+        if (_isLocked)
+            return;
+        Level2MaterialKind material = _pendingMaterial;
+        float amount = _quantitySlider.value;
+        float previousVolume = _waterMl + _so3Ml;
+        if (material == Level2MaterialKind.Water)
+        {
+            _waterMl += amount;
+            if (_so3Ml > 0f)
+                _orderCorrect = false;
+        }
+        else
+        {
+            if (_waterMl <= 0f)
+                _orderCorrect = false;
+            _so3Ml += amount;
+        }
+
+        _quantityOverlay.SetActive(false);
+        _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+        _overflowed = _waterMl + _so3Ml > BeakerLimitMl;
+        _isLocked = true;
+        StartCoroutine(PourAndReact(material, amount, previousVolume));
+    }
+
+    private IEnumerator PourAndReact(Level2MaterialKind material, float amount, float previousVolume)
+    {
+        yield return AnimatePour(material);
+        yield return AnimateLiquidFill(previousVolume, _waterMl + _so3Ml);
+        UpdateTemperature();
+
+        if (_waterMl > 0f && _so3Ml > 0f)
+        {
+            _hasReacted = true;
+            EmitMistBurst();
+            SetLocalized(_reactionStatus, _orderCorrect ? "level2.status.wait" : "level2.status.order");
+            yield return ReactionWait(amount);
+        }
+        else
+        {
+            _isLocked = false;
+            if (_overflowed)
+                SetLocalized(_reactionStatus, "level2.status.overflow");
+            else
+                SetLocalized(_reactionStatus, material == Level2MaterialKind.Water
+                    ? "level2.status.water" : "level2.status.order");
+        }
+    }
+
+    private IEnumerator AnimatePour(Level2MaterialKind material)
+    {
+        Image source = material == Level2MaterialKind.Water ? _waterSourceImage : _so3SourceImage;
+        if (source == null || _fxRoot == null || _beakerImage == null)
+            yield break;
+
+        Color liquidColor = material == Level2MaterialKind.Water
+            ? new Color32(91, 197, 255, 225)
+            : new Color32(242, 247, 244, 220);
+        Image bottle = CreateImage("PouringMaterial", _fxRoot.transform, Color.white,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        bottle.sprite = source.sprite;
+        bottle.preserveAspect = true;
+        bottle.raycastTarget = false;
+        RectTransform bottleRect = bottle.rectTransform;
+        bottleRect.sizeDelta = source.rectTransform.rect.size * 0.62f;
+        Vector3 start = source.rectTransform.position;
+        Vector3 rim = _beakerImage.rectTransform.position + Vector3.up * (_beakerImage.rectTransform.rect.height * 0.34f);
+        bottleRect.position = start;
+
+        Image stream = CreateImage("PourStream", _fxRoot.transform, liquidColor,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 4f));
+        stream.raycastTarget = false;
+        stream.enabled = false;
+        RectTransform streamRect = stream.rectTransform;
+
+        float tilt = material == Level2MaterialKind.Water ? -52f : 52f;
+        const float duration = 1.05f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float eased = t * t * (3f - 2f * t);
+            bottleRect.position = Vector3.Lerp(start, rim, eased) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 44f);
+            bottleRect.rotation = Quaternion.Euler(0f, 0f, tilt * Mathf.Clamp01(t * 2.2f));
+
+            if (t > 0.30f)
+            {
+                Vector3 nozzle = bottleRect.position + bottleRect.rotation * Vector3.down * (bottleRect.rect.height * 0.22f);
+                Vector3 endpoint = Vector3.Lerp(nozzle, rim, Mathf.Clamp01((t - 0.30f) / 0.28f));
+                Vector3 delta = endpoint - nozzle;
+                streamRect.position = (nozzle + endpoint) * 0.5f;
+                streamRect.sizeDelta = new Vector2(8f, Mathf.Max(4f, delta.magnitude));
+                streamRect.rotation = Quaternion.FromToRotation(Vector3.up, delta.sqrMagnitude > 0.01f ? delta : Vector3.down);
+                stream.enabled = t < 0.90f;
+            }
+            yield return null;
+        }
+        Destroy(bottle.gameObject);
+        Destroy(stream.gameObject);
+    }
+
+    private IEnumerator AnimateLiquidFill(float fromVolume, float toVolume)
+    {
+        Color waterTint = new Color32(42, 169, 255, 232);
+        Color clearProductTint = new Color32(247, 250, 241, 224);
+        Color clearSulfurTrioxideTint = new Color32(218, 239, 243, 220);
+        Color tint = _waterMl > 0f && _so3Ml > 0f ? clearProductTint
+            : _so3Ml > 0f ? clearSulfurTrioxideTint : waterTint;
+        _liquidImage.color = tint;
+        const float duration = 0.48f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            SetLiquidFill(Mathf.Lerp(fromVolume, toVolume, Mathf.Clamp01(elapsed / duration)));
+            yield return null;
+        }
+        SetLiquidFill(toVolume);
+    }
+
+    private IEnumerator ReactionWait(float addedAmount)
+    {
+        _isLocked = true;
+        _waitOverlay.SetActive(true);
+        MoveExistingMistToWaitLayer();
+        SetLocalized(_waitCaption, "level2.status.wait");
+        float moles = Mathf.Min(_so3Ml * 1.97f / 80.06f, _waterMl / 18.015f);
+        float newlyReacted = Mathf.Max(0f, moles - _lastReactedMoles);
+        _lastReactedMoles = Mathf.Max(_lastReactedMoles, moles);
+        _reactionHeatKj += newlyReacted * 227f;
+        UpdateTemperature();
+        Coroutine mist = StartCoroutine(ContinuousMist());
+        float seconds = Mathf.Clamp(2f + addedAmount * 0.16f, 3f, 9f);
+        Coroutine heat = StartCoroutine(AnimateReactionHeat(seconds));
+        while (seconds > 0f)
+        {
+            _waitValue.text = Mathf.CeilToInt(seconds).ToString("00");
+            seconds -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        StopCoroutine(mist);
+        StopCoroutine(heat);
+        if (_heatGlow != null)
+            _heatGlow.color = new Color(1f, 0.54f, 0.12f, 0f);
+        _waitOverlay.SetActive(false);
+        _isLocked = false;
+        SetLocalized(_reactionStatus, _overflowed ? "level2.status.overflow" : "level2.status.complete");
+    }
+
+    private IEnumerator ContinuousMist()
+    {
+        while (true)
+        {
+            SpawnMistPuff();
+            yield return new WaitForSecondsRealtime(0.12f);
+        }
+    }
+
+    private void EmitMistBurst()
+    {
+        for (int i = 0; i < 13; i++)
+            SpawnMistPuff();
+    }
+
+    private void SpawnMistPuff()
+    {
+        if (_fxRoot == null || !_labView.activeSelf)
+            return;
+        Transform parent = _waitOverlay != null && _waitOverlay.activeSelf && _waitMistLayer != null
+            ? _waitMistLayer : _fxRoot.transform;
+        Image puff = CreateImage("MistPuff", parent, new Color(1f, 1f, 1f, 0.95f),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(UnityEngine.Random.Range(-145f, 145f), 170f),
+            new Vector2(UnityEngine.Random.Range(220f, 310f), UnityEngine.Random.Range(185f, 250f)));
+        puff.sprite = _softMistSprite;
+        puff.raycastTarget = false;
+        StartCoroutine(AnimateMistPuff(puff));
+    }
+
+    private IEnumerator AnimateMistPuff(Image puff)
+    {
+        RectTransform rect = puff.rectTransform;
+        Vector2 start = rect.anchoredPosition;
+        float duration = UnityEngine.Random.Range(1.8f, 2.8f);
+        float elapsed = 0f;
+        Color color = puff.color;
+        while (elapsed < duration && puff != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            rect.anchoredPosition = start + new Vector2(Mathf.Sin(t * 4f) * 34f, 185f * t);
+            rect.localScale = Vector3.one * (0.78f + t * 0.7f);
+            color.a = 1f * (1f - t);
+            puff.color = color;
+            yield return null;
+        }
+        if (puff != null)
+            Destroy(puff.gameObject);
+    }
+
+    private void UpdateLiquid()
+    {
+        float volume = _waterMl + _so3Ml;
+        if (_liquidImage == null)
+            return;
+        Color waterTint = new Color32(42, 169, 255, 232);
+        Color productTint = new Color32(247, 250, 241, 224);
+        Color so3Tint = new Color32(218, 239, 243, 220);
+        _liquidImage.color = _waterMl > 0f && _so3Ml > 0f ? productTint : _so3Ml > 0f ? so3Tint : waterTint;
+        SetLiquidFill(volume);
+    }
+
+    private void SetLiquidFill(float volume)
+    {
+        if (_liquidImage == null)
+            return;
+        float fill = Mathf.Clamp01(volume / BeakerLimitMl);
+        float visibleFill = volume > 0f ? 0.08f + fill * 0.70f : 0f;
+        RectTransform rect = _liquidImage.rectTransform;
+        rect.anchorMin = new Vector2(0.25f, 0.08f);
+        rect.anchorMax = new Vector2(0.75f, 0.08f + visibleFill);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        _liquidImage.enabled = volume > 0f;
+    }
+
+    private IEnumerator AnimateReactionHeat(float duration)
+    {
+        if (_heatGlow == null)
+            yield break;
+        RectTransform shakeTarget = _beakerAssembly != null ? _beakerAssembly : _beakerImage.rectTransform;
+        Vector3 originalPosition = shakeTarget.localPosition;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(elapsed * 9f);
+            _heatGlow.color = new Color(1f, 0.48f, 0.10f, 0.22f + pulse * 0.32f);
+            shakeTarget.localPosition = originalPosition + new Vector3(Mathf.Sin(elapsed * 42f) * 1.8f,
+                Mathf.Sin(elapsed * 47f) * 1.3f, 0f);
+            yield return null;
+        }
+        shakeTarget.localPosition = originalPosition;
+    }
+
+    private void UpdateTemperature()
+    {
+        _temperatureC = 22f + Mathf.Min(100f, _reactionHeatKj * 0.60f);
+        if (_temperatureValue != null)
+            _temperatureValue.text = Mathf.RoundToInt(_temperatureC) + " °C";
+    }
+
+    private void ShowNextHint()
+    {
+        _hintIndex = (_hintIndex + 1) % 3;
+        _hintPanel.SetActive(true);
+        SetLocalized(_hintText, "level2.hint." + _hintIndex);
+    }
+
+    private void Update()
+    {
+        if (_labView != null && _labView.activeSelf && !_resultsView.activeSelf)
+        {
+            _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+            _elapsedValue.text = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
+        }
+    }
+
+    private void FinishExperiment()
+    {
+        if (_isLocked || _resultsView.activeSelf)
+            return;
+        StartCoroutine(ShowResults());
+    }
+
+    private IEnumerator ShowResults()
+    {
+        _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+        bool hasBoth = _waterMl > 0f && _so3Ml > 0f;
+        float targetWaterMl = _so3Ml * WaterPerSulfurTrioxideMl;
+        float ratioError = targetWaterMl > 0f ? Mathf.Abs(_waterMl - targetWaterMl) / targetWaterMl : 1f;
+        float ratioQuality = 1f - Mathf.Clamp01(ratioError / 0.5f);
+        float volumeQuality = _overflowed ? 0f : 1f;
+        float timeQuality = 1f - Mathf.Clamp01(_elapsedSeconds / 300f);
+        int score = Mathf.RoundToInt((_orderCorrect ? 35f : 0f) + ratioQuality * 35f + volumeQuality * 15f + timeQuality * 15f);
+        bool passed = hasBoth && _hasReacted && _orderCorrect && ratioError <= 0.20f && !_overflowed && _elapsedSeconds <= TimeFailureSeconds;
+        if (!hasBoth)
+            score = Mathf.Min(score, 35);
+        int stars = score >= 90 ? 3 : score >= 75 ? 2 : score >= 50 ? 1 : 0;
+        PlayerPrefs.SetInt("Level2.BestStars", Mathf.Max(PlayerPrefs.GetInt("Level2.BestStars", 0), stars));
+        PlayerPrefs.SetInt("Level2.BestScore", Mathf.Max(PlayerPrefs.GetInt("Level2.BestScore", 0), score));
+        PlayerPrefs.Save();
+
+        _labView.SetActive(false);
+        _resultsView.SetActive(true);
+        _detailsPanel.SetActive(false);
+        string title = null, body = null, summary = null, scoreLabel = null, timeLabel = null, starsLabel = null, continueLabel = null;
+        yield return Localized("level2.result." + (passed ? "success" : "failure"), value => title = value);
+        yield return Localized("level2.result.body", value => body = value);
+        yield return Localized("level2.result.short." + (passed ? "success" : "failure"), value => summary = value);
+        yield return Localized("level2.result.score", value => scoreLabel = value);
+        yield return Localized("level2.result.time", value => timeLabel = value);
+        yield return Localized("level2.result.stars", value => starsLabel = value);
+        yield return Localized("level2.result.continue", value => continueLabel = value);
+        string scoreValue = score + " / 100";
+        string timeValue = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
+        _commonResultsPanel.ShowResult(title, body, scoreLabel, scoreValue,
+            timeLabel, timeValue, summary, continueLabel, stars, () => SceneManager.LoadScene("LevelMap"));
+        SetLocalized(_detailsButtonLabel, "level2.result.details");
+        SetLocalized(_detailsTitle, "level2.details.title");
+        SetLocalized(_detailsCloseLabel, "level2.details.close");
+        _commonResultsPanel.SetStarLabel(starsLabel);
+        StartCoroutine(PopulateDetails(ratioError, targetWaterMl));
+    }
+
+    private IEnumerator PopulateDetails(float ratioError, float targetWaterMl)
+    {
+        _detailBuilder.Clear();
+        yield return AppendLocalized(_orderCorrect ? "level2.details.order.good" : "level2.details.order.bad");
+        yield return AppendLocalized(ratioError <= 0.20f ? "level2.details.ratio.good" : "level2.details.ratio.bad",
+            ratioError <= 0.20f ? targetWaterMl : targetWaterMl,
+            ratioError <= 0.20f ? _so3Ml : _waterMl);
+        yield return AppendLocalized(_overflowed ? "level2.details.volume.bad" : "level2.details.volume.good");
+        string elapsed = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
+        yield return AppendLocalized(_elapsedSeconds <= TimeTargetSeconds ? "level2.details.time.good" : "level2.details.time.bad",
+            _elapsedSeconds <= TimeTargetSeconds ? elapsed : string.Empty);
+        yield return AppendLocalized("level2.details.heat", _reactionHeatKj);
+        yield return AppendLocalized("level2.details.observation");
+        yield return AppendLocalized("level2.details.safety");
+        _detailsBody.text = _detailBuilder.ToString();
+    }
+
+    private IEnumerator AppendLocalized(string key, params object[] args)
+    {
+        string value = null;
+        yield return Localized(key, result => value = result, args);
+        if (_detailBuilder.Length > 0)
+            _detailBuilder.AppendLine().AppendLine();
+        _detailBuilder.Append(value);
+    }
+
+    private IEnumerator Localized(string key, Action<string> result, params object[] args)
+    {
+        var localized = new LocalizedString("GameUI", key);
+        localized.LocaleOverride = LocalizationSettings.SelectedLocale;
+        var operation = localized.GetLocalizedStringAsync(args);
+        yield return operation;
+        result(operation.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded
+            ? operation.Result
+            : key);
+    }
+
+    private void SetLocalized(TMP_Text target, string key, params object[] args)
+    {
+        if (target == null)
+            return;
+        StartCoroutine(Localized(key, value =>
+        {
+            if (target != null)
+                target.text = value;
+        }, args));
+    }
+
+    private static TMP_Text FindText(Transform parent, string path)
+    {
+        Transform target = parent.Find(path);
+        return target != null ? target.GetComponent<TMP_Text>() : null;
+    }
+
+    private GameObject CreateView(string name, Transform parent)
+    {
+        GameObject view = CreateObject(name, parent, false);
+        Stretch(view.GetComponent<RectTransform>());
+        return view;
+    }
+
+    private GameObject CreatePanel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 size, Color color)
+    {
+        Image image = CreateImage(name, parent, color, anchorMin, anchorMax, Vector2.zero, size);
+        return image.gameObject;
+    }
+
+    private GameObject CreateObject(string name, Transform parent, bool active)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.layer = 5;
+        go.transform.SetParent(parent, false);
+        go.SetActive(active);
+        return go;
+    }
+
+    private Image CreateImage(string name, Transform parent, Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.layer = 5;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        Image image = go.GetComponent<Image>();
+        image.sprite = _whiteSprite;
+        image.color = color;
+        image.type = Image.Type.Simple;
+        return image;
+    }
+
+    private TMP_Text CreateText(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 position,
+        Vector2 size, int fontSize, Color color, TextAlignmentOptions alignment)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.layer = 5;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        TMP_Text text = go.GetComponent<TMP_Text>();
+        text.fontSize = fontSize;
+        text.color = color;
+        text.alignment = alignment;
+        text.text = string.Empty;
+        text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.Normal;
+        return text;
+    }
+
+    private Button CreateButton(string name, Transform parent, Color color, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 position, Vector2 size, Color textColor, string spritePath)
+    {
+        Image image = CreateImage(name, parent, color, anchorMin, anchorMax, position, size);
+        image.preserveAspect = false;
+#if UNITY_EDITOR
+        image.sprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
+#endif
+        Button button = image.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.transition = Selectable.Transition.ColorTint;
+        button.colors = new ColorBlock
+        {
+            normalColor = Color.white,
+            highlightedColor = Color.white,
+            pressedColor = new Color32(250, 232, 204, 255),
+            selectedColor = Color.white,
+            disabledColor = Color.white,
+            colorMultiplier = 1f,
+            fadeDuration = 0.1f
+        };
+        TMP_Text label = CreateText(name + "Label", image.transform, Vector2.zero, Vector2.one, Vector2.zero,
+            Vector2.zero, 22, textColor, TextAlignmentOptions.Center);
+        label.text = string.Empty;
+        return button;
+    }
+
+    private Sprite LoadProjectSprite(string path)
+    {
+#if UNITY_EDITOR
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
+#else
+        return null;
+#endif
+    }
+
+    private void CreateClockTextPanel(Transform parent, string panelName, string labelName, string valueName,
+        Vector2 min, Vector2 max)
+    {
+        GameObject panel = CreatePanel(panelName, parent, min, max, Vector2.zero, new Color32(255, 246, 230, 220));
+        CreateText(labelName, panel.transform, new Vector2(0.08f, 0.52f), new Vector2(0.92f, 0.94f), Vector2.zero,
+            Vector2.zero, 14, new Color32(92, 61, 117, 255), TextAlignmentOptions.Center);
+        TMP_Text value = CreateText(valueName, panel.transform, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.58f), Vector2.zero,
+            Vector2.zero, 20, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
+        value.text = panelName == "TemperaturePanel" ? "22 °C" : "00:00";
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+
+    private static Sprite CreateSoftMistSprite()
+    {
+        const int size = 64;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.name = "RuntimeSoftMist";
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - (size - 1) * 0.5f) / (size * 0.5f);
+                float dy = (y - (size - 1) * 0.5f) / (size * 0.5f);
+                float falloff = Mathf.Clamp01(1f - dx * dx - dy * dy);
+                pixels[y * size + x] = new Color(1, 1, 1, falloff * falloff * 0.7f);
+            }
+        texture.SetPixels(pixels);
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+}

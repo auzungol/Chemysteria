@@ -434,6 +434,238 @@ MonoBehaviour:
     m_Localized: "Yaln\u0131zca verilen \xE7al\u0131\u015Fmalar\u0131 yap, y\xF6nergeleri izle ve yiyecek-i\xE7ecekleri laboratuvar\u0131n d\u0131\u015F\u0131nda tut."
     m_Metadata:
       m_Items: []
+  - m_Id: 7976464091209728
+    m_Localized: "2. SEV\u0130YE \xB7 S\xDCLF\xDCR\u0130K AS\u0130T"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564800
+    m_Localized: "\u0130leri"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564801
+    m_Localized: "Tepkimemizle tan\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564802
+    m_Localized: "Bu sanal modelde su ile k\xFCk\xFCrt trioksit (SO\u2083) birle\u015Ferek s\xFClf\xFCrik asit (H\u2082SO\u2084) olu\u015Fturur. Tepkimede \xE7ok fazla \u0131s\u0131 a\xE7\u0131\u011Fa \xE7\u0131kar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564803
+    m_Localized: "SO\u2083 + H\u2082O \u2192 H\u2082SO\u2084"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564804
+    m_Localized: "S\u0131ra \xF6nemlidir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564805
+    m_Localized: "Ana beherde \xF6nce suyu bulundur, ard\u0131ndan SO\u2083'\xFC kontroll\xFC porsiyonlarla ekle. SO\u2083'\xFCn \xFCzerine su d\xF6kme. Model, basitle\u015Ftirilmi\u015F mol oran\u0131 i\xE7in 1 mL s\u0131v\u0131 SO\u2083 ba\u015F\u0131na yakla\u015F\u0131k 0,44 mL su kullan\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564806
+    m_Localized: "\xD6nce su \xB7 SO\u2083 yava\u015F\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564807
+    m_Localized: "G\xF6zle ve bekle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564808
+    m_Localized: "Kar\u0131\u015F\u0131m g\xFC\xE7l\xFC bi\xE7imde ekzotermiktir (bu modelde mol ba\u015F\u0131na yakla\u015F\u0131k \u2212227 kJ). Is\u0131 ve yo\u011Fun beyaz s\xFClf\xFCrik asit sisi bekle. Bu yaln\u0131zca sanal bir g\xF6sterimdir; ger\xE7ek laboratuvarda deneme."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564809
+    m_Localized: "\u0394H \u2248 \u2212227 kJ/mol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564810
+    m_Localized: "S\xFClf\xFCrik asit sim\xFClasyonu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564811
+    m_Localized: "SO\u2083 + H\u2082O \u2192 H\u2082SO\u2084 + \u0131s\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564812
+    m_Localized: "Su \xB7 H\u2082O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564813
+    m_Localized: "K\xFCk\xFCrt trioksit \xB7 SO\u2083"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564814
+    m_Localized: Ana tepkime beheri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564815
+    m_Localized: Asistana sor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564816
+    m_Localized: "Behere \xF6nce su ekle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564817
+    m_Localized: "SO\u2083'\xFC k\xFC\xE7\xFCk porsiyonlarla ekle ve \u0131s\u0131y\u0131 izle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564818
+    m_Localized: "1 mL s\u0131v\u0131 SO\u2083 ba\u015F\u0131na yakla\u015F\u0131k 0,44 mL su hedefle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564819
+    m_Localized: Madde ekle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564820
+    m_Localized: "Bu ekleme i\xE7in miktar\u0131 se\xE7."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564821
+    m_Localized: Onayla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564822
+    m_Localized: "\u0130ptal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564823
+    m_Localized: mL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564824
+    m_Localized: Deneyi bitir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564825
+    m_Localized: "S\xDCRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564826
+    m_Localized: SICAKLIK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564827
+    m_Localized: "\xD6nce behere su ekle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564828
+    m_Localized: "Su eklendi. SO\u2083'\xFC yava\u015F\xE7a ekle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564829
+    m_Localized: "Tepkime s\xFCr\xFCyor \u2014 saat bitene kadar bekle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564830
+    m_Localized: "Beyaz asit sisi da\u011F\u0131l\u0131rken renksiz, k\u0131vaml\u0131 asit kal\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564831
+    m_Localized: "S\u0131ra hatas\u0131: SO\u2083 sudan \xF6nce eklendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564832
+    m_Localized: "Kar\u0131\u015F\u0131m hedef oran\u0131n d\u0131\u015F\u0131nda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564833
+    m_Localized: "Beher ta\u015Ft\u0131. Deney ba\u015Far\u0131s\u0131z olarak i\u015Faretlendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564834
+    m_Localized: "Tepkime tamamland\u0131!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564835
+    m_Localized: "Deney ba\u015Far\u0131s\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564836
+    m_Localized: "Se\xE7imlerini ve tepkime ko\u015Fullar\u0131n\u0131 g\xF6zden ge\xE7ir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564837
+    m_Localized: "S\u0131ray\u0131 izledin ve hedef kar\u0131\u015F\u0131ma ula\u015Ft\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564838
+    m_Localized: "Tepkime ko\u015Fullar\u0131ndan biri veya birka\xE7\u0131 sa\u011Flanmad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564839
+    m_Localized: PUAN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564840
+    m_Localized: "S\xDCRE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564841
+    m_Localized: YILDIZ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564842
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564843
+    m_Localized: "Detaylar\u0131 g\xF6r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564844
+    m_Localized: Deney geri bildirimi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564845
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564846
+    m_Localized: "\u2713 Do\u011Fru s\u0131ra: \xF6nce su, sonra SO\u2083."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564847
+    m_Localized: "\u2715 S\u0131ra hatas\u0131: SO\u2083 sudan \xF6nce eklendi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564848
+    m_Localized: "\u2713 Mol hacim k\u0131lavuzu: {1:0.0} mL SO\u2083 i\xE7in {0:0.0} mL su."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564849
+    m_Localized: "\u2715 Hedef {0:0.0} mL suydu; {1:0.0} mL kulland\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564850
+    m_Localized: "\u2713 Toplam miktar beher s\u0131n\u0131rlar\u0131 i\xE7inde kald\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564851
+    m_Localized: "\u2715 Kar\u0131\u015F\u0131m beher kapasitesini a\u015Ft\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564852
+    m_Localized: "\u2713 Tamamlama s\xFCresi: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564853
+    m_Localized: "\u2715 Deney hedef s\xFCreyi a\u015Ft\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564854
+    m_Localized: "Sim\xFClasyonda tepkime yakla\u015F\u0131k {0:0} kJ enerji a\xE7\u0131\u011Fa \xE7\u0131kard\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564855
+    m_Localized: "G\xF6zlem: yo\u011Fun beyaz asit sisi y\xFCkselirken renksiz, k\u0131vaml\u0131 H\u2082SO\u2084 kal\u0131r."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564856
+    m_Localized: "SO\u2083 + su g\xF6sterimi yaln\u0131zca sanald\u0131r. Ger\xE7ek temas \u015Fiddetli tepkimeye ve a\u015F\u0131nd\u0131r\u0131c\u0131 asit sisine yol a\xE7abilir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

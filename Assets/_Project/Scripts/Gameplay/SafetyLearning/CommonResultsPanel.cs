@@ -51,6 +51,11 @@ public sealed class CommonResultsPanel : MonoBehaviour
         }
     }
 
+    public void SetStarLabel(string label)
+    {
+        SetText("ResultsCard/StarsLabel", label);
+    }
+
     public void SetContinueAction(UnityAction action)
     {
         _continueAction = action;

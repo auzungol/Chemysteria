@@ -434,6 +434,238 @@ MonoBehaviour:
     m_Localized: Only perform assigned activities, follow directions, and keep food and drinks out of the laboratory.
     m_Metadata:
       m_Items: []
+  - m_Id: 7976464091209728
+    m_Localized: "LEVEL 2 \xB7 SULFURIC ACID"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564800
+    m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564801
+    m_Localized: Meet the reaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564802
+    m_Localized: "In this virtual model, water and sulfur trioxide (SO\u2083) form sulfuric acid (H\u2082SO\u2084). The reaction releases a great deal of heat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564803
+    m_Localized: "SO\u2083 + H\u2082O \u2192 H\u2082SO\u2084"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564804
+    m_Localized: Order matters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564805
+    m_Localized: "Start with water in the main beaker, then add SO\u2083 in controlled portions. Never pour water onto SO\u2083. The model uses about 0.44 mL water per 1 mL liquid SO\u2083 as a simplified stoichiometric guide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564806
+    m_Localized: "Water first \xB7 SO\u2083 slowly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564807
+    m_Localized: Watch and wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564808
+    m_Localized: "Mixing is strongly exothermic (about \u2212227 kJ per mole in this model). Expect heat and a dense white sulfuric-acid mist. This is a virtual demonstration only; never reproduce it in a real lab."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564809
+    m_Localized: "\u0394H \u2248 \u2212227 kJ/mol"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564810
+    m_Localized: Sulfuric acid simulation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564811
+    m_Localized: "SO\u2083 + H\u2082O \u2192 H\u2082SO\u2084 + heat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564812
+    m_Localized: "Water \xB7 H\u2082O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564813
+    m_Localized: "Sulfur trioxide \xB7 SO\u2083"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564814
+    m_Localized: Main reaction beaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564815
+    m_Localized: Ask the assistant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564816
+    m_Localized: Begin with water in the beaker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564817
+    m_Localized: "Add SO\u2083 in small portions and watch the heat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564818
+    m_Localized: "Aim for about 0.44 mL water per 1 mL liquid SO\u2083."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564819
+    m_Localized: Add a material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564820
+    m_Localized: Choose the amount for this addition.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564821
+    m_Localized: Add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564822
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564823
+    m_Localized: mL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564824
+    m_Localized: Finish experiment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564825
+    m_Localized: TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564826
+    m_Localized: TEMP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564827
+    m_Localized: Place water in the beaker first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564828
+    m_Localized: "Water added. Add SO\u2083 slowly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564829
+    m_Localized: "Reaction in progress \u2014 wait for the clock."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564830
+    m_Localized: Clear, viscous acid remains as the white acid mist dissipates.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564831
+    m_Localized: "Order error: SO\u2083 was added before water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564832
+    m_Localized: The mixture is outside the target ratio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564833
+    m_Localized: The beaker overflowed. The run is marked failed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564834
+    m_Localized: Reaction completed!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564835
+    m_Localized: Experiment failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564836
+    m_Localized: Review your choices and reaction conditions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564837
+    m_Localized: You followed the sequence and reached the target mixture.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564838
+    m_Localized: One or more reaction conditions were missed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564839
+    m_Localized: SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564840
+    m_Localized: TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564841
+    m_Localized: STARS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564842
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564843
+    m_Localized: View details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564844
+    m_Localized: Experiment feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564845
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564846
+    m_Localized: "\u2713 Correct order: water first, then SO\u2083."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564847
+    m_Localized: "\u2715 Order error: SO\u2083 was added before water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564848
+    m_Localized: "\u2713 Molar-volume guide: {0:0.0} mL water for {1:0.0} mL SO\u2083."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564849
+    m_Localized: "\u2715 Target was {0:0.0} mL water; you used {1:0.0} mL."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564850
+    m_Localized: "\u2713 The total amount stayed within the beaker limit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564851
+    m_Localized: "\u2715 The mixture overflowed the beaker limit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564852
+    m_Localized: "\u2713 Completion time: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564853
+    m_Localized: "\u2715 The experiment exceeded the time target."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564854
+    m_Localized: The reaction released approximately {0:0} kJ in the simulation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564855
+    m_Localized: "Observation: colorless, viscous H\u2082SO\u2084 remains while dense white acid mist rises."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564856
+    m_Localized: "This SO\u2083 + water demonstration is virtual only. Real contact can react violently and produce corrosive acid mist."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
