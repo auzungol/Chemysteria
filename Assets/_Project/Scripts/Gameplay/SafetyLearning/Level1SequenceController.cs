@@ -50,7 +50,7 @@ public sealed class Level1SequenceController : MonoBehaviour
     private TMP_Text _resultHeader;
     private TMP_Text _resultBody;
     private TMP_Text _resultStars;
-    private TMP_Text _resultStarsValue;
+    private CommonResultsPanel _commonResultsPanel;
     private TMP_Text _resultScore;
     private TMP_Text _resultScoreValue;
     private TMP_Text _resultTime;
@@ -118,7 +118,29 @@ public sealed class Level1SequenceController : MonoBehaviour
         _whiteSprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
         Transform existingFlow = canvas.Find("Level1Flow");
         if (existingFlow != null)
+        {
+            Transform existingResults = existingFlow.Find("ResultsView");
+            if (existingResults != null && existingResults.Find("ResultsCard/StarsRow") == null)
+            {
+                _flowRoot = existingFlow.gameObject;
+                _resultsView = existingResults.gameObject;
+                for (int i = _resultsView.transform.childCount - 1; i >= 0; i--)
+                    UnityEditor.Undo.DestroyObjectImmediate(_resultsView.transform.GetChild(i).gameObject);
+                BuildResultsView();
+                _resultHeader.text = "Great work!";
+                _resultBody.text = "You completed the laboratory safety quiz.";
+                _resultStars.text = "STARS";
+                _resultScore.text = "SCORE";
+                _resultScoreValue.text = "100 / 100";
+                _resultTime.text = "QUIZ TIME";
+                _resultTimeValue.text = "01:12";
+                _resultMessage.text = "Excellent! You are ready to work safely.";
+                _resultButtonLabel.text = "Continue";
+                _commonResultsPanel.SetStarCount(3);
+                _resultsView.SetActive(false);
+            }
             return;
+        }
         BuildInterface(canvas);
 
         SetEditorPreviewText();
@@ -147,7 +169,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         _resultHeader.text = "Great work!";
         _resultBody.text = "You completed the laboratory safety quiz.";
         _resultStars.text = "STARS";
-        _resultStarsValue.text = "★★★";
+        if (_commonResultsPanel != null)
+            _commonResultsPanel.SetStarCount(3);
         _resultScore.text = "SCORE";
         _resultScoreValue.text = "100 / 100";
         _resultTime.text = "QUIZ TIME";
@@ -163,6 +186,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         _tutorialView = root.Find("TutorialView").gameObject;
         _quizView = root.Find("QuizView").gameObject;
         _resultsView = root.Find("ResultsView").gameObject;
+        _commonResultsPanel = _resultsView.GetComponent<CommonResultsPanel>();
 
         Transform tutorialCard = root.Find("TutorialView/TutorialCard");
         _tutorialHeader = FindText(tutorialCard, "Header");
@@ -202,14 +226,16 @@ public sealed class Level1SequenceController : MonoBehaviour
         _resultHeader = FindText(resultsCard, "ResultsHeader");
         _resultBody = FindText(resultsCard, "ResultsBody");
         _resultStars = FindText(resultsCard, "StarsLabel");
-        _resultStarsValue = FindText(resultsCard, "StarsValue");
         _resultScore = FindText(resultsCard, "ScoreLabel");
         _resultScoreValue = FindText(resultsCard, "ScoreValue");
         _resultTime = FindText(resultsCard, "TimeLabel");
         _resultTimeValue = FindText(resultsCard, "TimeValue");
         _resultMessage = FindText(resultsCard, "ResultsMessage");
         Button resultNext = resultsCard.Find("ResultsNextButton").GetComponent<Button>();
-        resultNext.onClick.AddListener(() => SceneManager.LoadScene("LevelMap"));
+        if (_commonResultsPanel != null)
+            _commonResultsPanel.SetContinueAction(() => SceneManager.LoadScene("LevelMap"));
+        else
+            resultNext.onClick.AddListener(() => SceneManager.LoadScene("LevelMap"));
         _resultButtonLabel = FindText(resultsCard, "ResultsNextButton/ResultsNextButtonLabel");
     }
 
@@ -236,6 +262,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         BuildTutorialView();
         BuildQuizView();
         BuildResultsView();
+        _commonResultsPanel = _resultsView.GetComponent<CommonResultsPanel>();
 
         _quizView.SetActive(false);
         _resultsView.SetActive(false);
@@ -307,7 +334,7 @@ public sealed class Level1SequenceController : MonoBehaviour
             int answerIndex = i;
             Button answer = CreateButton("Answer" + (i + 1), card, "",
                 new Vector2(0.5f, rowY[i]), new Vector2(0.5f, rowY[i]), Vector2.zero,
-                new Vector2(900, 62), new Color32(237, 240, 247, 255), Ink);
+                new Vector2(900, 62), Color.white, Ink);
             answer.onClick.AddListener(() => ChooseAnswer(answerIndex));
             _answerButtons.Add(answer);
             _answerLabels.Add(answer.GetComponentInChildren<TMP_Text>());
@@ -327,29 +354,60 @@ public sealed class Level1SequenceController : MonoBehaviour
 
     private void BuildResultsView()
     {
-        RectTransform card = CreateCard(_resultsView.transform, "ResultsCard", new Vector2(980, 700));
-        _resultHeader = CreateText("ResultsHeader", card, new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.92f),
-            Vector2.zero, Vector2.zero, 40, Ink, TextAlignmentOptions.Center);
-        _resultStarsValue = CreateText("StarsValue", card, new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.78f),
-            Vector2.zero, Vector2.zero, 48, new Color32(246, 177, 54, 255), TextAlignmentOptions.Center);
-        _resultBody = CreateText("ResultsBody", card, new Vector2(0.08f, 0.53f), new Vector2(0.92f, 0.63f),
-            Vector2.zero, Vector2.zero, 20, MutedInk, TextAlignmentOptions.Center);
-        _resultStars = CreateText("StarsLabel", card, new Vector2(0.08f, 0.75f), new Vector2(0.92f, 0.81f),
-            Vector2.zero, Vector2.zero, 14, MutedInk, TextAlignmentOptions.Center);
-        _resultScore = CreateText("ScoreLabel", card, new Vector2(0.15f, 0.42f), new Vector2(0.45f, 0.50f),
-            Vector2.zero, Vector2.zero, 23, Ink, TextAlignmentOptions.Center);
-        _resultScoreValue = CreateText("ScoreValue", card, new Vector2(0.48f, 0.42f), new Vector2(0.85f, 0.50f),
-            Vector2.zero, Vector2.zero, 23, Ink, TextAlignmentOptions.Center);
-        _resultTime = CreateText("TimeLabel", card, new Vector2(0.15f, 0.33f), new Vector2(0.45f, 0.41f),
-            Vector2.zero, Vector2.zero, 20, MutedInk, TextAlignmentOptions.Center);
-        _resultTimeValue = CreateText("TimeValue", card, new Vector2(0.48f, 0.33f), new Vector2(0.85f, 0.41f),
-            Vector2.zero, Vector2.zero, 20, MutedInk, TextAlignmentOptions.Center);
-        _resultMessage = CreateText("ResultsMessage", card, new Vector2(0.12f, 0.19f), new Vector2(0.88f, 0.28f),
-            Vector2.zero, Vector2.zero, 18, MutedInk, TextAlignmentOptions.Center);
+        Image sceneBackground = CreateImage("ResultsBackground", _resultsView.transform, Color.white,
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(sceneBackground.rectTransform);
+        sceneBackground.preserveAspect = true;
+        sceneBackground.raycastTarget = false;
+        Image shade = CreateImage("ResultsShade", _resultsView.transform, new Color(0.08f, 0.04f, 0.15f, 0.26f),
+            Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Stretch(shade.rectTransform);
+        shade.raycastTarget = false;
+
+        RectTransform card = CreateCard(_resultsView.transform, "ResultsCard", new Vector2(1160, 840));
+        Image frame = card.GetComponent<Image>();
+        frame.type = Image.Type.Simple;
+        frame.preserveAspect = true;
+        _resultHeader = CreateText("ResultsHeader", card, new Vector2(0.16f, 0.70f), new Vector2(0.84f, 0.76f),
+            Vector2.zero, Vector2.zero, 40, new Color32(255, 224, 145, 255), TextAlignmentOptions.Center);
+        _resultBody = CreateText("ResultsBody", card, new Vector2(0.18f, 0.61f), new Vector2(0.82f, 0.68f),
+            Vector2.zero, Vector2.zero, 20, new Color32(250, 237, 220, 255), TextAlignmentOptions.Center);
+        _resultStars = CreateText("StarsLabel", card, new Vector2(0.2f, 0.54f), new Vector2(0.8f, 0.60f),
+            Vector2.zero, Vector2.zero, 14, new Color32(233, 208, 255, 255), TextAlignmentOptions.Center);
+        Image starsRow = CreateImage("StarsRow", card, new Color(1f, 1f, 1f, 0f),
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -4), new Vector2(330, 94));
+        starsRow.raycastTarget = false;
+        for (int i = 0; i < 3; i++)
+        {
+            Image star = CreateImage("Star" + (i + 1), starsRow.transform, Color.white,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 108, 0), new Vector2(86, 86));
+            star.type = Image.Type.Simple;
+            star.preserveAspect = true;
+            star.raycastTarget = false;
+        }
+        _resultScore = CreateText("ScoreLabel", card, new Vector2(0.18f, 0.39f), new Vector2(0.48f, 0.47f),
+            Vector2.zero, Vector2.zero, 22, new Color32(255, 224, 145, 255), TextAlignmentOptions.Center);
+        _resultScoreValue = CreateText("ScoreValue", card, new Vector2(0.49f, 0.39f), new Vector2(0.82f, 0.47f),
+            Vector2.zero, Vector2.zero, 22, new Color32(250, 237, 220, 255), TextAlignmentOptions.Center);
+        _resultTime = CreateText("TimeLabel", card, new Vector2(0.18f, 0.31f), new Vector2(0.48f, 0.39f),
+            Vector2.zero, Vector2.zero, 20, new Color32(255, 224, 145, 255), TextAlignmentOptions.Center);
+        _resultTimeValue = CreateText("TimeValue", card, new Vector2(0.49f, 0.31f), new Vector2(0.82f, 0.39f),
+            Vector2.zero, Vector2.zero, 20, new Color32(250, 237, 220, 255), TextAlignmentOptions.Center);
+        _resultMessage = CreateText("ResultsMessage", card, new Vector2(0.17f, 0.22f), new Vector2(0.83f, 0.30f),
+            Vector2.zero, Vector2.zero, 18, new Color32(233, 208, 255, 255), TextAlignmentOptions.Center);
         Button next = CreateButton("ResultsNextButton", card, "",
-            new Vector2(0.5f, 0.09f), new Vector2(0.5f, 0.09f), Vector2.zero, new Vector2(250, 72), Accent);
+            new Vector2(0.5f, 0.10f), new Vector2(0.5f, 0.10f), Vector2.zero, new Vector2(390, 90), Color.white,
+            new Color32(61, 28, 92, 255));
         _resultButtonLabel = next.GetComponentInChildren<TMP_Text>();
-        next.onClick.AddListener(() => SceneManager.LoadScene("LevelMap"));
+        _resultButtonLabel.fontSize = 25;
+        _resultButtonLabel.rectTransform.anchoredPosition = new Vector2(-24, 0);
+        Image continueIcon = CreateImage("ContinueIcon", next.transform, Color.white,
+            new Vector2(0.82f, 0.5f), new Vector2(0.82f, 0.5f), Vector2.zero, new Vector2(62, 62));
+        continueIcon.type = Image.Type.Simple;
+        continueIcon.preserveAspect = true;
+        continueIcon.raycastTarget = false;
+        _commonResultsPanel = _resultsView.AddComponent<CommonResultsPanel>();
+        _commonResultsPanel.SetContinueAction(() => SceneManager.LoadScene("LevelMap"));
     }
 
     private void AdvanceTutorial()
@@ -441,7 +499,6 @@ public sealed class Level1SequenceController : MonoBehaviour
         for (int i = 0; i < _answerButtons.Count; i++)
         {
             _answerButtons[i].interactable = true;
-            _answerButtons[i].image.color = new Color32(237, 240, 247, 255);
             SetLocalized(_answerLabels[i], question.AnswerKeys[i]);
         }
     }
@@ -461,10 +518,6 @@ public sealed class Level1SequenceController : MonoBehaviour
         for (int i = 0; i < _answerButtons.Count; i++)
         {
             _answerButtons[i].interactable = false;
-            if (i == question.CorrectAnswer)
-                _answerButtons[i].image.color = new Color32(208, 239, 221, 255);
-            else if (i == answerIndex)
-                _answerButtons[i].image.color = new Color32(250, 218, 216, 255);
         }
 
         SetLocalized(_quizFeedback, correct ? "level1.quiz.correct" : "level1.quiz.incorrect");
@@ -501,7 +554,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         SetLocalized(_resultHeader, "level1.results.title");
         SetLocalized(_resultBody, "level1.results.body");
         SetLocalized(_resultStars, "level1.results.starsLabel");
-        _resultStarsValue.text = new string('★', stars) + new string('☆', 3 - stars);
+        if (_commonResultsPanel != null)
+            _commonResultsPanel.SetStarCount(stars);
         SetLocalized(_resultScore, "level1.results.score");
         _resultScoreValue.text = score + " / 100  ·  " + _correctAnswers + " / " + Level1Content.Questions.Length;
         SetLocalized(_resultTime, "level1.results.time");
@@ -588,8 +642,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         button.colors = new ColorBlock
         {
             normalColor = background,
-            highlightedColor = new Color(0.91f, 0.91f, 0.98f, 1f),
-            pressedColor = new Color(0.78f, 0.76f, 0.9f, 1f),
+            highlightedColor = background,
+            pressedColor = background,
             selectedColor = background,
             disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.6f),
             colorMultiplier = 1f,
