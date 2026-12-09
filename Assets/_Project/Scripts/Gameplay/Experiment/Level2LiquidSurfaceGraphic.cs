@@ -183,11 +183,12 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
     private float GetRightWallCorrectionAtY(float y)
     {
         float t = Mathf.Clamp01(Mathf.InverseLerp(bottomY, topY, y));
+        float halfWidth = GetHalfWidthAtY(y);
+        const float rightWallExtent = 0.382f;
+        float correctionAtHeight = Mathf.Max(0f, rightWallExtent - halfWidth);
         if (t < 0.12f)
-            return Mathf.SmoothStep(0f, 0.075f, t / 0.12f);
-        if (t < 0.25f)
-            return 0.075f;
-        return Mathf.SmoothStep(0.075f, 0f, Mathf.InverseLerp(0.25f, 0.55f, t));
+            return Mathf.SmoothStep(0f, correctionAtHeight, t / 0.12f);
+        return correctionAtHeight;
     }
 
     private Rect GetRenderedContainerRect()
