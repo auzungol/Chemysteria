@@ -283,15 +283,17 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (beakerSurface == null)
             beakerSurface = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(dynamicLiquid.gameObject);
         beakerSurface.raycastTarget = false;
-        beakerSurface.Configure(0f, new Color32(58, 187, 255, 245), 0.105f, 0.79f, 0.235f, 0.305f);
+        // Follow the beaker's rounded floor and inner side walls so even a
+        // shallow fill reaches the glass edge without visible side gaps.
+        beakerSurface.Configure(0f, new Color32(48, 164, 246, 255), 0.105f, 0.79f, 0.29f, 0.335f);
         dynamicLiquid.SetSiblingIndex(mainBeaker.GetSiblingIndex());
 
         Transform heatGlow = assembly.Find("HeatGlow");
         if (heatGlow != null)
             heatGlow.SetSiblingIndex(mainBeaker.GetSiblingIndex());
 
-        EnsureGeneratedTubeVisual(lab.Find("WaterSource/MaterialIcon"), sulfurTrioxideSprite,
-            new Color32(58, 187, 255, 245), 0.72f);
+        EnsureGeneratedTubeVisual(lab.Find("WaterSource/MaterialIcon"), waterSprite,
+            new Color32(28, 132, 244, 255), 0.72f);
         EnsureGeneratedTubeVisual(lab.Find("SO3Source/MaterialIcon"), sulfurTrioxideSprite,
             new Color32(229, 242, 246, 220), 0.68f);
         UnityEditor.EditorUtility.SetDirty(assembly.gameObject);
@@ -324,7 +326,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (liquidGraphic == null)
             liquidGraphic = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(liquid.gameObject);
         liquidGraphic.raycastTarget = false;
-        liquidGraphic.Configure(initialFill, liquidColor, 0.085f, 0.73f, 0.132f, 0.132f);
+        liquidGraphic.Configure(initialFill, liquidColor, 0.085f, 0.73f, 0.147f, 0.147f);
         // Keep the tube liquid in front of the single-layer glass sprite. Its
         // custom narrow mesh stays inside the tube silhouette and remains visible.
         liquid.SetAsLastSibling();
