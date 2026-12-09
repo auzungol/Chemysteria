@@ -512,6 +512,11 @@ public sealed class Level1SequenceController : MonoBehaviour
         _selectedAnswer = answerIndex;
         Level1QuizQuestion question = Level1Content.Questions[_questionOrder[_questionIndex]];
         bool correct = answerIndex == question.CorrectAnswer;
+        if (AudioManager.Instance != null)
+        {
+            if (correct) AudioManager.Instance.PlayCorrect();
+            else AudioManager.Instance.PlayWrong();
+        }
         if (correct)
             _correctAnswers++;
 

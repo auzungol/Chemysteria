@@ -975,18 +975,21 @@ public sealed class Level2SequenceController : MonoBehaviour
         _elapsedSeconds = PausePanelController.GameTime - _labStartedAt;
         _overflowed = _waterMl + _so3Ml > BeakerLimitMl;
         _isLocked = true;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayLiquidLoop();
         StartCoroutine(PourAndReact(material, amount, previousVolume, _waterMl + _so3Ml));
     }
 
     private IEnumerator PourAndReact(Level2MaterialKind material, float amount, float previousVolume, float nextVolume)
     {
         yield return AnimatePour(material, amount, previousVolume, nextVolume);
+        if (AudioManager.Instance != null) AudioManager.Instance.StopSFX();
         UpdateTemperature();
 
         if (_waterMl > 0f && _so3Ml > 0f)
         {
             _hasReacted = true;
             EmitMistBurst();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayBubblingLoop();
             yield return AnimateReactionColor(new Color32(247, 250, 241, 255), 0.48f);
             SetLocalized(_reactionStatus, _orderCorrect ? "level2.status.wait" : "level2.status.order");
             yield return ReactionWait(amount);
@@ -1145,6 +1148,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (_heatGlow != null)
             _heatGlow.color = new Color(1f, 0.54f, 0.12f, 0f);
         _waitOverlay.SetActive(false);
+        if (AudioManager.Instance != null) AudioManager.Instance.StopSFX();
         _isLocked = false;
         SetLocalized(_reactionStatus, _overflowed ? "level2.status.overflow" : "level2.status.complete");
     }
