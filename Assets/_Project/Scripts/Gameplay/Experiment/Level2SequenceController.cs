@@ -70,6 +70,9 @@ public sealed class Level2SequenceController : MonoBehaviour
     private Image _waterSourceImage;
     private Image _so3SourceImage;
     private Image _heatGlow;
+    private Level2LiquidSurfaceGraphic _liquidSurface;
+    private Level2LiquidSurfaceGraphic _waterTubeLiquid;
+    private Level2LiquidSurfaceGraphic _so3TubeLiquid;
     private RectTransform _beakerAssembly;
     private Slider _quantitySlider;
     private CommonResultsPanel _commonResultsPanel;
@@ -124,6 +127,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         {
             _whiteSprite = UnityEditor.AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
             BuildInterface(canvas, resultsPrefab);
+            EnsureGeneratedFluidVisuals(_flowRoot.transform);
             SetEditorPreviewText();
             _flowRoot.SetActive(false);
             UnityEditor.EditorUtility.SetDirty(_flowRoot);
@@ -150,6 +154,7 @@ public sealed class Level2SequenceController : MonoBehaviour
                 new Color(0.12f, 0.07f, 0.20f, 0.28f));
             EnsureGeneratedSliderVisibility(existing);
             EnsureGeneratedHeatGlow(existing);
+            EnsureGeneratedFluidVisuals(existing);
             UnityEditor.EditorUtility.SetDirty(existing.gameObject);
         }
     }
@@ -252,6 +257,96 @@ public sealed class Level2SequenceController : MonoBehaviour
             }
             SetGeneratedImageColor(handle, new Color32(255, 218, 112, 255));
         }
+    }
+
+    private void EnsureGeneratedFluidVisuals(Transform root)
+    {
+        Transform lab = root.Find("LaboratoryView");
+        Transform assembly = lab.Find("BeakerAssembly");
+        Image legacyLiquid = assembly.Find("Liquid").GetComponent<Image>();
+        legacyLiquid.enabled = false;
+
+        Transform mainBeaker = assembly.Find("MainBeaker");
+        Transform dynamicLiquid = assembly.Find("DynamicLiquid");
+        if (dynamicLiquid == null)
+        {
+            GameObject liquidObject = new GameObject("DynamicLiquid", typeof(RectTransform), typeof(CanvasRenderer), typeof(Level2LiquidSurfaceGraphic));
+            liquidObject.layer = 5;
+            RectTransform rect = (RectTransform)liquidObject.transform;
+            rect.SetParent(assembly, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            dynamicLiquid = liquidObject.transform;
+        }
+        Level2LiquidSurfaceGraphic beakerSurface = dynamicLiquid.GetComponent<Level2LiquidSurfaceGraphic>();
+        if (beakerSurface == null)
+            beakerSurface = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(dynamicLiquid.gameObject);
+        beakerSurface.raycastTarget = false;
+        beakerSurface.Configure(0f, new Color32(58, 187, 255, 245), 0.105f, 0.79f, 0.235f, 0.305f);
+        dynamicLiquid.SetSiblingIndex(mainBeaker.GetSiblingIndex());
+
+        Transform heatGlow = assembly.Find("HeatGlow");
+        if (heatGlow != null)
+            heatGlow.SetSiblingIndex(mainBeaker.GetSiblingIndex());
+
+        EnsureGeneratedTubeVisual(lab.Find("WaterSource/MaterialIcon"), sulfurTrioxideSprite,
+            new Color32(58, 187, 255, 245), 0.72f);
+        EnsureGeneratedTubeVisual(lab.Find("SO3Source/MaterialIcon"), sulfurTrioxideSprite,
+            new Color32(229, 242, 246, 220), 0.68f);
+        UnityEditor.EditorUtility.SetDirty(assembly.gameObject);
+        UnityEditor.EditorUtility.SetDirty(dynamicLiquid.gameObject);
+    }
+
+    private static void EnsureGeneratedTubeVisual(Transform icon, Sprite emptyGlass, Color liquidColor, float initialFill)
+    {
+        Image hitTarget = icon.GetComponent<Image>();
+        hitTarget.sprite = emptyGlass;
+        hitTarget.color = new Color(1f, 1f, 1f, 0f);
+        hitTarget.raycastTarget = true;
+        Button sourceButton = icon.GetComponent<Button>();
+        if (sourceButton != null)
+            sourceButton.transition = Selectable.Transition.None;
+
+        Transform liquid = icon.Find("TubeLiquid");
+        if (liquid == null)
+        {
+            GameObject liquidObject = new GameObject("TubeLiquid", typeof(RectTransform), typeof(CanvasRenderer), typeof(Level2LiquidSurfaceGraphic));
+            liquidObject.layer = 5;
+            RectTransform rect = (RectTransform)liquidObject.transform;
+            rect.SetParent(icon, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            liquid = liquidObject.transform;
+        }
+        Level2LiquidSurfaceGraphic liquidGraphic = liquid.GetComponent<Level2LiquidSurfaceGraphic>();
+        if (liquidGraphic == null)
+            liquidGraphic = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(liquid.gameObject);
+        liquidGraphic.raycastTarget = false;
+        liquidGraphic.Configure(initialFill, liquidColor, 0.085f, 0.73f, 0.132f, 0.132f);
+        // Keep the tube liquid in front of the single-layer glass sprite. Its
+        // custom narrow mesh stays inside the tube silhouette and remains visible.
+        liquid.SetAsLastSibling();
+
+        Transform glass = icon.Find("TubeGlass");
+        if (glass == null)
+        {
+            GameObject glassObject = new GameObject("TubeGlass", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            glassObject.layer = 5;
+            RectTransform rect = (RectTransform)glassObject.transform;
+            rect.SetParent(icon, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            glass = glassObject.transform;
+        }
+        Image glassImage = glass.GetComponent<Image>();
+        glassImage.sprite = emptyGlass;
+        glassImage.preserveAspect = true;
+        glassImage.raycastTarget = false;
+        glass.SetAsFirstSibling();
+        UnityEditor.EditorUtility.SetDirty(icon.gameObject);
     }
 
     private static void SetGeneratedRect(Transform target, Vector2 anchorMin, Vector2 anchorMax)
@@ -398,11 +493,14 @@ public sealed class Level2SequenceController : MonoBehaviour
         _beakerImage = lab.Find("BeakerAssembly/MainBeaker").GetComponent<Image>();
         _beakerAssembly = lab.Find("BeakerAssembly").GetComponent<RectTransform>();
         _liquidImage = lab.Find("BeakerAssembly/Liquid").GetComponent<Image>();
-        _liquidImage.transform.SetAsLastSibling();
+        _liquidImage.enabled = false;
+        _liquidSurface = lab.Find("BeakerAssembly/DynamicLiquid").GetComponent<Level2LiquidSurfaceGraphic>();
         _whiteSprite = _liquidImage.sprite;
         _waterSourceImage = lab.Find("WaterSource/MaterialIcon").GetComponent<Image>();
         _so3SourceImage = lab.Find("SO3Source/MaterialIcon").GetComponent<Image>();
         _fxRoot.transform.SetSiblingIndex(lab.Find("SO3Source").GetSiblingIndex() + 1);
+        _waterTubeLiquid = lab.Find("WaterSource/MaterialIcon/TubeLiquid").GetComponent<Level2LiquidSurfaceGraphic>();
+        _so3TubeLiquid = lab.Find("SO3Source/MaterialIcon/TubeLiquid").GetComponent<Level2LiquidSurfaceGraphic>();
         _heatGlow = lab.Find("BeakerAssembly/HeatGlow").GetComponent<Image>();
 
         Transform quantity = root.Find("LaboratoryView/QuantityOverlay/QuantityPanel");
@@ -796,6 +894,9 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (_isLocked || !_labView.activeSelf)
             return;
         _pendingMaterial = material;
+        Level2LiquidSurfaceGraphic stock = material == Level2MaterialKind.Water ? _waterTubeLiquid : _so3TubeLiquid;
+        if (stock != null && stock.FillAmount < 0.65f)
+            stock.SetFillAmount(material == Level2MaterialKind.Water ? 0.72f : 0.68f);
         _quantityOverlay.SetActive(true);
         _quantitySlider.value = material == Level2MaterialKind.Water ? 4.5f : 10f;
         SetLocalized(_quantityTitle, "level2.quantity.title");
@@ -843,13 +944,12 @@ public sealed class Level2SequenceController : MonoBehaviour
         _elapsedSeconds = Time.unscaledTime - _labStartedAt;
         _overflowed = _waterMl + _so3Ml > BeakerLimitMl;
         _isLocked = true;
-        StartCoroutine(PourAndReact(material, amount, previousVolume));
+        StartCoroutine(PourAndReact(material, amount, previousVolume, _waterMl + _so3Ml));
     }
 
-    private IEnumerator PourAndReact(Level2MaterialKind material, float amount, float previousVolume)
+    private IEnumerator PourAndReact(Level2MaterialKind material, float amount, float previousVolume, float nextVolume)
     {
-        yield return AnimatePour(material);
-        yield return AnimateLiquidFill(previousVolume, _waterMl + _so3Ml);
+        yield return AnimatePour(material, amount, previousVolume, nextVolume);
         UpdateTemperature();
 
         if (_waterMl > 0f && _so3Ml > 0f)
@@ -870,57 +970,94 @@ public sealed class Level2SequenceController : MonoBehaviour
         }
     }
 
-    private IEnumerator AnimatePour(Level2MaterialKind material)
+    private IEnumerator AnimatePour(Level2MaterialKind material, float amount, float previousVolume, float nextVolume)
     {
         Image source = material == Level2MaterialKind.Water ? _waterSourceImage : _so3SourceImage;
-        if (source == null || _fxRoot == null || _beakerImage == null)
+        Level2LiquidSurfaceGraphic stock = material == Level2MaterialKind.Water ? _waterTubeLiquid : _so3TubeLiquid;
+        if (source == null || stock == null || _fxRoot == null || _beakerImage == null || _liquidSurface == null)
             yield break;
 
-        Color liquidColor = material == Level2MaterialKind.Water
-            ? new Color32(91, 197, 255, 225)
-            : new Color32(242, 247, 244, 220);
-        Image bottle = CreateImage("PouringMaterial", _fxRoot.transform, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        bottle.sprite = source.sprite;
-        bottle.preserveAspect = true;
-        bottle.raycastTarget = false;
-        RectTransform bottleRect = bottle.rectTransform;
-        bottleRect.sizeDelta = source.rectTransform.rect.size * 0.62f;
-        Vector3 start = source.rectTransform.position;
-        Vector3 rim = _beakerImage.rectTransform.position + Vector3.up * (_beakerImage.rectTransform.rect.height * 0.34f);
-        bottleRect.position = start;
+        RectTransform vessel = source.rectTransform;
+        Button button = source.GetComponent<Button>();
+        if (button != null) button.interactable = false;
+        CanvasGroup group = source.GetComponent<CanvasGroup>();
+        if (group != null) group.blocksRaycasts = false;
 
-        Image stream = CreateImage("PourStream", _fxRoot.transform, liquidColor,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9f, 4f));
+        Vector3 homePosition = vessel.position;
+        Quaternion homeRotation = vessel.rotation;
+        Vector3 rim = _beakerImage.rectTransform.TransformPoint(new Vector3(0f,
+            _beakerImage.rectTransform.rect.height * 0.31f, 0f));
+        float tilt = material == Level2MaterialKind.Water ? -67f : 67f;
+        Quaternion pourRotation = Quaternion.Euler(0f, 0f, tilt);
+        Vector3 spoutOffset = vessel.parent.TransformVector(new Vector3(0f, vessel.rect.height * 0.46f, 0f));
+        Vector3 pourPosition = rim + Vector3.up * 12f - pourRotation * spoutOffset;
+
+        yield return AnimateVesselPose(vessel, homePosition, homeRotation, pourPosition, homeRotation, 0.48f);
+        yield return AnimateVesselPose(vessel, pourPosition, homeRotation, pourPosition, pourRotation, 0.36f);
+
+        GameObject streamObject = new GameObject("PouringLiquidStream", typeof(RectTransform), typeof(CanvasRenderer), typeof(Level2PourStreamGraphic));
+        streamObject.layer = 5;
+        RectTransform streamRect = (RectTransform)streamObject.transform;
+        streamRect.SetParent(_fxRoot.transform, false);
+        Stretch(streamRect);
+        Level2PourStreamGraphic stream = streamObject.GetComponent<Level2PourStreamGraphic>();
         stream.raycastTarget = false;
-        stream.enabled = false;
-        RectTransform streamRect = stream.rectTransform;
+        streamObject.transform.SetAsLastSibling();
 
-        float tilt = material == Level2MaterialKind.Water ? -52f : 52f;
-        const float duration = 1.05f;
+        Color sourceTint = material == Level2MaterialKind.Water
+            ? new Color32(48, 177, 250, 245)
+            : new Color32(220, 239, 244, 232);
+        Color startColor = previousVolume > 0f ? _liquidSurface.LiquidColor : sourceTint;
+        Color endColor = _waterMl > 0f && _so3Ml > 0f
+            ? new Color32(222, 243, 248, 238)
+            : material == Level2MaterialKind.Water ? new Color32(48, 177, 250, 245) : new Color32(220, 239, 244, 232);
+        float startingFill = Mathf.Clamp01(previousVolume / BeakerLimitMl);
+        float targetFill = Mathf.Clamp01(nextVolume / BeakerLimitMl);
+        float stockStart = stock.FillAmount;
+        float stockEnd = Mathf.Max(0f, stockStart * (1f - Mathf.Clamp01(amount / 50f)));
+        const float pourDuration = 1.65f;
+        float elapsed = 0f;
+        _liquidSurface.AddWobbleImpulse(0.45f);
+        while (elapsed < pourDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / pourDuration);
+            float flow = Mathf.SmoothStep(0f, 1f, t);
+            Vector3 spout = vessel.TransformPoint(new Vector3(0f, vessel.rect.height * 0.46f, 0f));
+            Vector3 surface = _liquidSurface.GetLiquidSurfaceWorldPos();
+            stream.SetFlow(spout, surface, sourceTint, flow, 25f);
+            _liquidSurface.SetLiquidColor(Color.Lerp(startColor, endColor, flow));
+            _liquidSurface.SetFillAmount(Mathf.Lerp(startingFill, targetFill, flow));
+            stock.SetFillAmount(Mathf.Lerp(stockStart, stockEnd, flow));
+            yield return null;
+        }
+        stream.StopFlow();
+        _liquidSurface.SetLiquidColor(endColor);
+        _liquidSurface.SetFillAmount(targetFill);
+        stock.SetFillAmount(stockEnd);
+        _liquidSurface.AddWobbleImpulse(0.7f);
+        yield return new WaitForSecondsRealtime(0.12f);
+        Destroy(streamObject);
+
+        yield return AnimateVesselPose(vessel, pourPosition, pourRotation, homePosition, homeRotation, 0.62f);
+        if (group != null) group.blocksRaycasts = true;
+        if (button != null) button.interactable = true;
+    }
+
+    private static IEnumerator AnimateVesselPose(RectTransform vessel, Vector3 fromPosition, Quaternion fromRotation,
+        Vector3 toPosition, Quaternion toRotation, float duration)
+    {
         float elapsed = 0f;
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float eased = t * t * (3f - 2f * t);
-            bottleRect.position = Vector3.Lerp(start, rim, eased) + Vector3.up * (Mathf.Sin(t * Mathf.PI) * 44f);
-            bottleRect.rotation = Quaternion.Euler(0f, 0f, tilt * Mathf.Clamp01(t * 2.2f));
-
-            if (t > 0.30f)
-            {
-                Vector3 nozzle = bottleRect.position + bottleRect.rotation * Vector3.down * (bottleRect.rect.height * 0.22f);
-                Vector3 endpoint = Vector3.Lerp(nozzle, rim, Mathf.Clamp01((t - 0.30f) / 0.28f));
-                Vector3 delta = endpoint - nozzle;
-                streamRect.position = (nozzle + endpoint) * 0.5f;
-                streamRect.sizeDelta = new Vector2(8f, Mathf.Max(4f, delta.magnitude));
-                streamRect.rotation = Quaternion.FromToRotation(Vector3.up, delta.sqrMagnitude > 0.01f ? delta : Vector3.down);
-                stream.enabled = t < 0.90f;
-            }
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            vessel.position = Vector3.Lerp(fromPosition, toPosition, t);
+            vessel.rotation = Quaternion.Slerp(fromRotation, toRotation, t);
             yield return null;
         }
-        Destroy(bottle.gameObject);
-        Destroy(stream.gameObject);
+        vessel.position = toPosition;
+        vessel.rotation = toRotation;
     }
 
     private IEnumerator AnimateLiquidFill(float fromVolume, float toVolume)
@@ -930,7 +1067,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         Color clearSulfurTrioxideTint = new Color32(218, 239, 243, 220);
         Color tint = _waterMl > 0f && _so3Ml > 0f ? clearProductTint
             : _so3Ml > 0f ? clearSulfurTrioxideTint : waterTint;
-        _liquidImage.color = tint;
+        _liquidSurface.SetLiquidColor(tint);
         const float duration = 0.48f;
         float elapsed = 0f;
         while (elapsed < duration)
@@ -1025,26 +1162,20 @@ public sealed class Level2SequenceController : MonoBehaviour
     private void UpdateLiquid()
     {
         float volume = _waterMl + _so3Ml;
-        if (_liquidImage == null)
+        if (_liquidSurface == null)
             return;
         Color waterTint = new Color32(42, 169, 255, 232);
         Color productTint = new Color32(247, 250, 241, 224);
         Color so3Tint = new Color32(218, 239, 243, 220);
-        _liquidImage.color = _waterMl > 0f && _so3Ml > 0f ? productTint : _so3Ml > 0f ? so3Tint : waterTint;
+        _liquidSurface.SetLiquidColor(_waterMl > 0f && _so3Ml > 0f ? productTint : _so3Ml > 0f ? so3Tint : waterTint);
         SetLiquidFill(volume);
     }
 
     private void SetLiquidFill(float volume)
     {
-        if (_liquidImage == null)
+        if (_liquidSurface == null)
             return;
-        float fill = Mathf.Clamp01(volume / BeakerLimitMl);
-        float visibleFill = volume > 0f ? 0.08f + fill * 0.70f : 0f;
-        RectTransform rect = _liquidImage.rectTransform;
-        rect.anchorMin = new Vector2(0.25f, 0.08f);
-        rect.anchorMax = new Vector2(0.75f, 0.08f + visibleFill);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        _liquidImage.enabled = volume > 0f;
+        _liquidSurface.SetFillAmount(Mathf.Clamp01(volume / BeakerLimitMl));
     }
 
     private IEnumerator AnimateReactionHeat(float duration)
