@@ -456,7 +456,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         _questionIndex = 0;
         _correctAnswers = 0;
         _quizElapsed = 0f;
-        _quizStartedAt = Time.unscaledTime;
+        _quizStartedAt = PausePanelController.GameTime;
         _quizRunning = true;
         _tutorialView.SetActive(false);
         _quizView.SetActive(true);
@@ -472,7 +472,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         if (!_quizRunning)
             return;
 
-        _quizElapsed = Time.unscaledTime - _quizStartedAt;
+        _quizElapsed = PausePanelController.GameTime - _quizStartedAt;
         float remaining = Mathf.Max(0f, QuizLimitSeconds - _quizElapsed);
         int seconds = Mathf.CeilToInt(remaining);
         _quizTimerValue.text = string.Format("{0:00}:{1:00}", seconds / 60, seconds % 60);
@@ -538,7 +538,7 @@ public sealed class Level1SequenceController : MonoBehaviour
             return;
 
         _quizRunning = false;
-        _quizElapsed = Mathf.Clamp(Time.unscaledTime - _quizStartedAt, 0f, QuizLimitSeconds);
+        _quizElapsed = Mathf.Clamp(PausePanelController.GameTime - _quizStartedAt, 0f, QuizLimitSeconds);
         float accuracy = (float)_correctAnswers / Level1Content.Questions.Length;
         float speed = 1f - (_quizElapsed / QuizLimitSeconds);
         int score = Mathf.RoundToInt((accuracy * AccuracyWeight + speed * SpeedWeight) * 100f);

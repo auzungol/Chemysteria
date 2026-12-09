@@ -56,7 +56,10 @@ public sealed class Level2SequenceController : MonoBehaviour
     private TMP_Text _finishLabel;
     private TMP_Text _detailsButtonLabel;
     private TMP_Text _detailsTitle;
-    private TMP_Text _detailsBody;
+    private TMP_Text _detailsGoodTitle;
+    private TMP_Text _detailsBadTitle;
+    private TMP_Text _detailsGoodBody;
+    private TMP_Text _detailsBadBody;
     private TMP_Text _detailsCloseLabel;
     private TMP_Text _waterLabel;
     private TMP_Text _so3Label;
@@ -101,7 +104,8 @@ public sealed class Level2SequenceController : MonoBehaviour
     private bool _isLocked;
     private bool _listenersBound;
     private bool _hasReacted;
-    private readonly StringBuilder _detailBuilder = new StringBuilder();
+    private readonly StringBuilder _goodDetailBuilder = new StringBuilder();
+    private readonly StringBuilder _badDetailBuilder = new StringBuilder();
 
     public void Begin()
     {
@@ -155,6 +159,7 @@ public sealed class Level2SequenceController : MonoBehaviour
             EnsureGeneratedSliderVisibility(existing);
             EnsureGeneratedHeatGlow(existing);
             EnsureGeneratedFluidVisuals(existing);
+            EnsureGeneratedDetailsColumns(existing);
             UnityEditor.EditorUtility.SetDirty(existing.gameObject);
         }
     }
@@ -379,7 +384,10 @@ public sealed class Level2SequenceController : MonoBehaviour
         _finishLabel.text = "Finish experiment";
         _detailsButtonLabel.text = "View details";
         _detailsTitle.text = "Experiment feedback";
-        _detailsBody.text = "Correct order: water first, then add SO₃ slowly.\n\nTarget guide: about 0.44 mL water per 1 mL liquid SO₃.\n\nThis SO₃ + water demonstration is virtual only.";
+        _detailsGoodTitle.text = "Correct actions";
+        _detailsBadTitle.text = "Needs improvement";
+        _detailsGoodBody.text = "Correct order: water first, then add SO3 slowly.";
+        _detailsBadBody.text = "Incorrect amount or overflow will be listed here.";
         _detailsCloseLabel.text = "Close";
     }
 #endif
@@ -508,7 +516,10 @@ public sealed class Level2SequenceController : MonoBehaviour
         _detailsButtonLabel = FindText(root.Find("ResultsView/DetailsButton"), "DetailsButtonLabel");
         Transform details = root.Find("ResultsView/DetailsOverlay/DetailsPanel");
         _detailsTitle = FindText(details, "Title");
-        _detailsBody = FindText(details, "Body");
+        _detailsGoodTitle = FindText(details, "GoodColumn/Title");
+        _detailsBadTitle = FindText(details, "BadColumn/Title");
+        _detailsGoodBody = FindText(details, "GoodColumn/Body");
+        _detailsBadBody = FindText(details, "BadColumn/Body");
         _detailsCloseButton = details.Find("CloseButton").GetComponent<Button>();
         _detailsCloseLabel = FindText(details, "CloseButton/CloseButtonLabel");
 
@@ -827,15 +838,50 @@ public sealed class Level2SequenceController : MonoBehaviour
         Transform details = detailsCard.transform;
         _detailsTitle = CreateText("Title", details, new Vector2(0.13f, 0.78f), new Vector2(0.87f, 0.91f), Vector2.zero,
             Vector2.zero, 32, new Color32(65, 30, 98, 255), TextAlignmentOptions.Center);
-        _detailsBody = CreateText("Body", details, new Vector2(0.13f, 0.30f), new Vector2(0.87f, 0.75f), Vector2.zero,
-            Vector2.zero, 20, new Color32(65, 30, 98, 255), TextAlignmentOptions.TopLeft);
-        _detailsBody.textWrappingMode = TextWrappingModes.Normal;
+        CreateDetailsColumn(details, "GoodColumn", new Vector2(0.10f, 0.29f), new Vector2(0.48f, 0.73f));
+        CreateDetailsColumn(details, "BadColumn", new Vector2(0.52f, 0.29f), new Vector2(0.90f, 0.73f));
+        Image divider = CreateImage("ColumnDivider", details, new Color32(126, 90, 143, 115),
+            new Vector2(0.5f, 0.31f), new Vector2(0.5f, 0.70f), Vector2.zero, new Vector2(2, 0));
+        divider.raycastTarget = false;
         Button close = CreateButton("CloseButton", details, Color.white, new Vector2(0.5f, 0.15f), new Vector2(0.5f, 0.15f),
             Vector2.zero, new Vector2(240, 64), new Color32(65, 30, 98, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
         _detailsCloseButton = close;
         _detailsCloseLabel = FindText(close.transform, "CloseButtonLabel");
         _detailsPanel.SetActive(false);
     }
+
+    private void CreateDetailsColumn(Transform parent, string name, Vector2 min, Vector2 max)
+    {
+        Transform column = new GameObject(name, typeof(RectTransform)).transform;
+        column.SetParent(parent, false);
+        RectTransform rect = (RectTransform)column;
+        rect.anchorMin = min;
+        rect.anchorMax = max;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        TMP_Text heading = CreateText("Title", column, new Vector2(0.02f, 0.86f), new Vector2(0.98f, 1f),
+            Vector2.zero, Vector2.zero, 22, new Color32(83, 42, 112, 255), TextAlignmentOptions.Center);
+        heading.fontStyle = FontStyles.Bold;
+        TMP_Text body = CreateText("Body", column, new Vector2(0.04f, 0f), new Vector2(0.96f, 0.84f),
+            Vector2.zero, Vector2.zero, 18, new Color32(65, 30, 98, 255), TextAlignmentOptions.TopLeft);
+        body.textWrappingMode = TextWrappingModes.Normal;
+    }
+
+#if UNITY_EDITOR
+    private void EnsureGeneratedDetailsColumns(Transform root)
+    {
+        Transform details = root.Find("ResultsView/DetailsOverlay/DetailsPanel");
+        if (details == null || details.Find("GoodColumn") != null)
+            return;
+        Transform oldBody = details.Find("Body");
+        if (oldBody != null) oldBody.gameObject.SetActive(false);
+        CreateDetailsColumn(details, "GoodColumn", new Vector2(0.10f, 0.29f), new Vector2(0.48f, 0.73f));
+        CreateDetailsColumn(details, "BadColumn", new Vector2(0.52f, 0.29f), new Vector2(0.90f, 0.73f));
+        Image divider = CreateImage("ColumnDivider", details, new Color32(126, 90, 143, 115),
+            new Vector2(0.5f, 0.31f), new Vector2(0.5f, 0.70f), Vector2.zero, new Vector2(2, 0));
+        divider.raycastTarget = false;
+        UnityEditor.EditorUtility.SetDirty(details.gameObject);
+    }
+#endif
 
     private void AdvanceTutorial()
     {
@@ -844,7 +890,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         {
             _tutorialView.SetActive(false);
             _labView.SetActive(true);
-            _labStartedAt = Time.unscaledTime;
+            _labStartedAt = PausePanelController.GameTime;
             _waterMl = _so3Ml = _lastReactedMoles = _reactionHeatKj = 0f;
             _orderCorrect = true;
             _overflowed = false;
@@ -926,7 +972,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         }
 
         _quantityOverlay.SetActive(false);
-        _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+        _elapsedSeconds = PausePanelController.GameTime - _labStartedAt;
         _overflowed = _waterMl + _so3Ml > BeakerLimitMl;
         _isLocked = true;
         StartCoroutine(PourAndReact(material, amount, previousVolume, _waterMl + _so3Ml));
@@ -1004,7 +1050,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         _liquidSurface.AddWobbleImpulse(0.45f);
         while (elapsed < pourDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             float t = Mathf.Clamp01(elapsed / pourDuration);
             float flow = Mathf.SmoothStep(0f, 1f, t);
             Vector3 spout = vessel.TransformPoint(new Vector3(0f, vessel.rect.height * 0.46f, 0f));
@@ -1022,7 +1068,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (stock != null)
             stock.SetFillAmount(stockEnd);
         _liquidSurface.AddWobbleImpulse(0.7f);
-        yield return new WaitForSecondsRealtime(0.12f);
+        yield return PausePanelController.WaitForSeconds(0.12f);
         Destroy(streamObject);
 
         yield return AnimateVesselPose(vessel, pourPosition, pourRotation, homePosition, homeRotation, 0.62f);
@@ -1036,7 +1082,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
             vessel.position = Vector3.Lerp(fromPosition, toPosition, t);
             vessel.rotation = Quaternion.Slerp(fromRotation, toRotation, t);
@@ -1052,7 +1098,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             SetLiquidFill(Mathf.Lerp(fromVolume, toVolume, Mathf.Clamp01(elapsed / duration)));
             yield return null;
         }
@@ -1067,7 +1113,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             _liquidSurface.SetLiquidColor(Color.Lerp(start, reactionColor, Mathf.Clamp01(elapsed / duration)));
             yield return null;
         }
@@ -1091,7 +1137,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         while (seconds > 0f)
         {
             _waitValue.text = Mathf.CeilToInt(seconds).ToString("00");
-            seconds -= Time.unscaledDeltaTime;
+            seconds -= PausePanelController.DeltaTime;
             yield return null;
         }
         StopCoroutine(mist);
@@ -1108,7 +1154,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         while (true)
         {
             SpawnMistPuff();
-            yield return new WaitForSecondsRealtime(0.12f);
+            yield return PausePanelController.WaitForSeconds(0.12f);
         }
     }
 
@@ -1142,7 +1188,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         Color color = puff.color;
         while (elapsed < duration && puff != null)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             rect.anchoredPosition = start + new Vector2(Mathf.Sin(t * 4f) * 34f, 185f * t);
             rect.localScale = Vector3.one * (0.78f + t * 0.7f);
@@ -1182,7 +1228,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += PausePanelController.DeltaTime;
             float pulse = 0.5f + 0.5f * Mathf.Sin(elapsed * 9f);
             _heatGlow.color = new Color(1f, 0.48f, 0.10f, 0.22f + pulse * 0.32f);
             shakeTarget.localPosition = originalPosition + new Vector3(Mathf.Sin(elapsed * 42f) * 1.8f,
@@ -1210,7 +1256,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     {
         if (_labView != null && _labView.activeSelf && !_resultsView.activeSelf)
         {
-            _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+            _elapsedSeconds = PausePanelController.GameTime - _labStartedAt;
             _elapsedValue.text = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
         }
     }
@@ -1224,7 +1270,7 @@ public sealed class Level2SequenceController : MonoBehaviour
 
     private IEnumerator ShowResults()
     {
-        _elapsedSeconds = Time.unscaledTime - _labStartedAt;
+        _elapsedSeconds = PausePanelController.GameTime - _labStartedAt;
         bool hasBoth = _waterMl > 0f && _so3Ml > 0f;
         float targetWaterMl = _so3Ml * WaterPerSulfurTrioxideMl;
         float ratioError = targetWaterMl > 0f ? Mathf.Abs(_waterMl - targetWaterMl) / targetWaterMl : 1f;
@@ -1258,34 +1304,51 @@ public sealed class Level2SequenceController : MonoBehaviour
         SetLocalized(_detailsButtonLabel, "level2.result.details");
         SetLocalized(_detailsTitle, "level2.details.title");
         SetLocalized(_detailsCloseLabel, "level2.details.close");
+        SetDetailsColumnTitles();
         _commonResultsPanel.SetStarLabel(starsLabel);
         StartCoroutine(PopulateDetails(ratioError, targetWaterMl));
     }
 
     private IEnumerator PopulateDetails(float ratioError, float targetWaterMl)
     {
-        _detailBuilder.Clear();
-        yield return AppendLocalized(_orderCorrect ? "level2.details.order.good" : "level2.details.order.bad");
-        yield return AppendLocalized(ratioError <= 0.20f ? "level2.details.ratio.good" : "level2.details.ratio.bad",
-            ratioError <= 0.20f ? targetWaterMl : targetWaterMl,
-            ratioError <= 0.20f ? _so3Ml : _waterMl);
-        yield return AppendLocalized(_overflowed ? "level2.details.volume.bad" : "level2.details.volume.good");
+        _goodDetailBuilder.Clear();
+        _badDetailBuilder.Clear();
+        yield return AppendLocalized(_orderCorrect ? _goodDetailBuilder : _badDetailBuilder,
+            _orderCorrect ? "level2.details.order.good" : "level2.details.order.bad");
+        bool ratioCorrect = ratioError <= 0.20f;
+        yield return AppendLocalized(ratioCorrect ? _goodDetailBuilder : _badDetailBuilder,
+            ratioCorrect ? "level2.details.ratio.good" : "level2.details.ratio.bad", targetWaterMl,
+            ratioCorrect ? _so3Ml : _waterMl);
+        yield return AppendLocalized(_overflowed ? _badDetailBuilder : _goodDetailBuilder,
+            _overflowed ? "level2.details.volume.bad" : "level2.details.volume.good");
         string elapsed = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
-        yield return AppendLocalized(_elapsedSeconds <= TimeTargetSeconds ? "level2.details.time.good" : "level2.details.time.bad",
+        bool onTime = _elapsedSeconds <= TimeTargetSeconds;
+        yield return AppendLocalized(onTime ? _goodDetailBuilder : _badDetailBuilder,
+            onTime ? "level2.details.time.good" : "level2.details.time.bad",
             _elapsedSeconds <= TimeTargetSeconds ? elapsed : string.Empty);
-        yield return AppendLocalized("level2.details.heat", _reactionHeatKj);
-        yield return AppendLocalized("level2.details.observation");
-        yield return AppendLocalized("level2.details.safety");
-        _detailsBody.text = _detailBuilder.ToString();
+        yield return AppendLocalized(_goodDetailBuilder, "level2.details.heat", _reactionHeatKj);
+        yield return AppendLocalized(_goodDetailBuilder, "level2.details.observation");
+        yield return AppendLocalized(_goodDetailBuilder, "level2.details.safety");
+        _detailsGoodBody.text = _goodDetailBuilder.ToString();
+        _detailsBadBody.text = _badDetailBuilder.Length > 0 ? _badDetailBuilder.ToString()
+            : LocalizationSettings.SelectedLocale.Identifier.Code.StartsWith("tr")
+                ? "Hata kaydedilmedi." : "No mistakes recorded.";
     }
 
-    private IEnumerator AppendLocalized(string key, params object[] args)
+    private void SetDetailsColumnTitles()
+    {
+        bool turkish = LocalizationSettings.SelectedLocale.Identifier.Code.StartsWith("tr");
+        _detailsGoodTitle.text = turkish ? "Doğru yapılanlar" : "Done correctly";
+        _detailsBadTitle.text = turkish ? "Düzeltilmesi gerekenler" : "Needs improvement";
+    }
+
+    private IEnumerator AppendLocalized(StringBuilder builder, string key, params object[] args)
     {
         string value = null;
         yield return Localized(key, result => value = result, args);
-        if (_detailBuilder.Length > 0)
-            _detailBuilder.AppendLine().AppendLine();
-        _detailBuilder.Append(value);
+        if (builder.Length > 0)
+            builder.AppendLine().AppendLine();
+        builder.Append(value);
     }
 
     private IEnumerator Localized(string key, Action<string> result, params object[] args)
