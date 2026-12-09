@@ -14,9 +14,23 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
     [SerializeField, Range(0f, 1f)] private float topY = 0.79f;
     [SerializeField, Range(0f, 0.5f)] private float bottomHalfWidth = 0.235f;
     [SerializeField, Range(0f, 0.5f)] private float topHalfWidth = 0.305f;
+    [SerializeField] private Image containerImage;
 
-    private const int Columns = 18;
-    private const int Rows = 14;
+    private const int Columns = 24;
+    private const int Rows = 28;
+    // Hand-traced against the thin inner rim and the rounded inner floor of
+    // anabeher.png. X values are half-widths in the stretched beaker rect.
+    private static readonly Vector2[] InnerWallProfile =
+    {
+        new Vector2(0.00f, 0.020f),
+        new Vector2(0.035f, 0.270f),
+        new Vector2(0.09f, 0.307f),
+        new Vector2(0.16f, 0.307f),
+        new Vector2(0.78f, 0.307f),
+        new Vector2(0.87f, 0.319f),
+        new Vector2(0.94f, 0.332f),
+        new Vector2(1.00f, 0.292f)
+    };
     private float _wobbleVelocity;
     private float _phase;
 
@@ -32,6 +46,12 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
         topY = shapeTop;
         bottomHalfWidth = shapeBottomHalfWidth;
         topHalfWidth = shapeTopHalfWidth;
+        SetVerticesDirty();
+    }
+
+    public void SetContainerImage(Image image)
+    {
+        containerImage = image;
         SetVerticesDirty();
     }
 
@@ -57,9 +77,10 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
 
     public Vector3 GetLiquidSurfaceWorldPos()
     {
-        Rect r = rectTransform.rect;
+        Rect r = GetRenderedContainerRect();
         float y = Mathf.Lerp(bottomY, topY, fillAmount);
-        return rectTransform.TransformPoint(new Vector3(r.xMin + r.width * 0.5f, r.yMin + r.height * y, 0f));
+        RectTransform container = containerImage != null ? containerImage.rectTransform : rectTransform;
+        return container.TransformPoint(new Vector3(r.xMin + r.width * 0.5f, r.yMin + r.height * y, 0f));
     }
 
     private void Update()
@@ -78,7 +99,7 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
         vh.Clear();
         if (fillAmount <= 0.0001f) return;
 
-        Rect r = GetPixelAdjustedRect();
+        Rect containerRect = GetRenderedContainerRect();
         float bottom = bottomY;
         float top = Mathf.Lerp(bottom + 0.012f, topY, fillAmount);
         float wave = Mathf.Min(wobbleAmount, 0.035f) * Mathf.Sin(_phase);
@@ -92,14 +113,14 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
             {
                 float u = (float)col / Columns;
                 float y = Mathf.Lerp(bottom, top, v);
-                float t = Mathf.InverseLerp(bottom, topY, y);
-                float halfWidth = Mathf.Lerp(bottomHalfWidth, topHalfWidth, Mathf.Clamp01(t));
-                float x = 0.5f + Mathf.Lerp(-halfWidth, halfWidth, u);
+                float halfWidth = GetHalfWidthAtY(y);
+                float rightCorrection = GetRightWallCorrectionAtY(y);
+                float x = 0.5f + Mathf.Lerp(-halfWidth, halfWidth + rightCorrection, u);
                 float ripple = Mathf.Sin(u * Mathf.PI * 2f + _phase * 1.8f) * wobbleAmount;
                 float rowY = v >= 0.999f ? y + ripple + wave : y;
                 Color vertexColor = Color.Lerp(body * 0.91f, body * 1.06f, v);
                 if (row == Rows) vertexColor = body;
-                vh.AddVert(new Vector3(r.xMin + r.width * x, r.yMin + r.height * rowY), vertexColor, new Vector2(u, v));
+                vh.AddVert(ToGraphicLocal(containerRect, x, rowY), vertexColor, new Vector2(u, v));
             }
         }
 
@@ -112,8 +133,10 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
                 int b = a + 1;
                 int c = a + rowWidth;
                 int d = c + 1;
-                vh.AddTriangle(a, b, c);
-                vh.AddTriangle(b, d, c);
+                // Match Unity UI's clockwise front-face winding so the Canvas
+                // does not back-face-cull the custom fluid surface.
+                vh.AddTriangle(a, c, b);
+                vh.AddTriangle(b, c, d);
             }
         }
 
@@ -124,11 +147,13 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
         {
             float u = (float)col / Columns;
             float y = top + Mathf.Sin(u * Mathf.PI * 2f + _phase * 1.8f) * wobbleAmount + wave;
-            float x = 0.5f + Mathf.Lerp(-topHalfWidth, topHalfWidth, u);
+            float surfaceHalfWidth = GetHalfWidthAtY(top);
+            float rightCorrection = GetRightWallCorrectionAtY(top);
+            float x = 0.5f + Mathf.Lerp(-surfaceHalfWidth, surfaceHalfWidth + rightCorrection, u);
             Color c = surfaceColor * color;
             c.a *= Mathf.Sin(u * Mathf.PI) * 0.88f;
-            vh.AddVert(new Vector3(r.xMin + r.width * x, r.yMin + r.height * (y - meniscusThickness)), c, new Vector2(u, 0f));
-            vh.AddVert(new Vector3(r.xMin + r.width * x, r.yMin + r.height * y), c, new Vector2(u, 1f));
+            vh.AddVert(ToGraphicLocal(containerRect, x, y - meniscusThickness), c, new Vector2(u, 0f));
+            vh.AddVert(ToGraphicLocal(containerRect, x, y), c, new Vector2(u, 1f));
         }
         for (int col = 0; col < Columns; col++)
         {
@@ -136,8 +161,67 @@ public sealed class Level2LiquidSurfaceGraphic : MaskableGraphic
             int b = a + 1;
             int c = a + 2;
             int d = a + 3;
-            vh.AddTriangle(a, c, b);
-            vh.AddTriangle(b, c, d);
+            vh.AddTriangle(a, b, c);
+            vh.AddTriangle(b, d, c);
         }
+    }
+
+    private float GetHalfWidthAtY(float y)
+    {
+        float t = Mathf.Clamp01(Mathf.InverseLerp(bottomY, topY, y));
+        for (int i = 1; i < InnerWallProfile.Length; i++)
+        {
+            Vector2 next = InnerWallProfile[i];
+            if (t > next.x) continue;
+            Vector2 previous = InnerWallProfile[i - 1];
+            float segment = Mathf.InverseLerp(previous.x, next.x, t);
+            return Mathf.Lerp(previous.y, next.y, segment);
+        }
+        return InnerWallProfile[InnerWallProfile.Length - 1].y;
+    }
+
+    private float GetRightWallCorrectionAtY(float y)
+    {
+        float t = Mathf.Clamp01(Mathf.InverseLerp(bottomY, topY, y));
+        if (t < 0.12f)
+            return Mathf.SmoothStep(0f, 0.075f, t / 0.12f);
+        if (t < 0.25f)
+            return 0.075f;
+        return Mathf.SmoothStep(0.075f, 0f, Mathf.InverseLerp(0.25f, 0.55f, t));
+    }
+
+    private Rect GetRenderedContainerRect()
+    {
+        if (containerImage == null)
+            return rectTransform.rect;
+
+        Rect rect = containerImage.rectTransform.rect;
+        Sprite sprite = containerImage.sprite;
+        if (!containerImage.preserveAspect || sprite == null || rect.width <= 0f || rect.height <= 0f)
+            return rect;
+
+        float spriteAspect = sprite.rect.width / sprite.rect.height;
+        float rectAspect = rect.width / rect.height;
+        if (rectAspect > spriteAspect)
+        {
+            float width = rect.height * spriteAspect;
+            rect.xMin += (rect.width - width) * 0.5f;
+            rect.width = width;
+        }
+        else
+        {
+            float height = rect.width / spriteAspect;
+            rect.yMin += (rect.height - height) * 0.5f;
+            rect.height = height;
+        }
+        return rect;
+    }
+
+    private Vector3 ToGraphicLocal(Rect renderedRect, float normalizedX, float normalizedY)
+    {
+        RectTransform container = containerImage != null ? containerImage.rectTransform : rectTransform;
+        Vector3 containerLocal = new Vector3(renderedRect.xMin + renderedRect.width * normalizedX,
+            renderedRect.yMin + renderedRect.height * normalizedY, 0f);
+        return rectTransform.InverseTransformPoint(container.TransformPoint(containerLocal));
     }
 }

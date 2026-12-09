@@ -283,10 +283,14 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (beakerSurface == null)
             beakerSurface = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(dynamicLiquid.gameObject);
         beakerSurface.raycastTarget = false;
+        beakerSurface.SetContainerImage(mainBeaker.GetComponent<Image>());
         // Follow the beaker's rounded floor and inner side walls so even a
         // shallow fill reaches the glass edge without visible side gaps.
-        beakerSurface.Configure(0f, new Color32(48, 164, 246, 255), 0.105f, 0.79f, 0.29f, 0.335f);
-        dynamicLiquid.SetSiblingIndex(mainBeaker.GetSiblingIndex());
+        beakerSurface.Configure(0f, new Color32(48, 164, 246, 255), 0.055f, 0.79f, 0.31f, 0.37f);
+        // The beaker art has a tinted, opaque glass body. Draw the clipped-to-
+        // profile liquid over that interior while keeping a small inset so
+        // the glass walls and rim stay visible around it.
+        dynamicLiquid.SetSiblingIndex(mainBeaker.GetSiblingIndex() + 1);
 
         Transform heatGlow = assembly.Find("HeatGlow");
         if (heatGlow != null)
@@ -300,54 +304,32 @@ public sealed class Level2SequenceController : MonoBehaviour
         UnityEditor.EditorUtility.SetDirty(dynamicLiquid.gameObject);
     }
 
-    private static void EnsureGeneratedTubeVisual(Transform icon, Sprite emptyGlass, Color liquidColor, float initialFill)
+    private static void EnsureGeneratedTubeVisual(Transform icon, Sprite originalTube, Color liquidColor, float initialFill)
     {
         Image hitTarget = icon.GetComponent<Image>();
-        hitTarget.sprite = emptyGlass;
-        hitTarget.color = new Color(1f, 1f, 1f, 0f);
+        hitTarget.sprite = originalTube;
+        hitTarget.color = Color.white;
+        hitTarget.preserveAspect = true;
         hitTarget.raycastTarget = true;
         Button sourceButton = icon.GetComponent<Button>();
         if (sourceButton != null)
             sourceButton.transition = Selectable.Transition.None;
 
         Transform liquid = icon.Find("TubeLiquid");
-        if (liquid == null)
+        Level2LiquidSurfaceGraphic liquidGraphic = liquid != null
+            ? liquid.GetComponent<Level2LiquidSurfaceGraphic>() : null;
+        if (liquidGraphic != null)
         {
-            GameObject liquidObject = new GameObject("TubeLiquid", typeof(RectTransform), typeof(CanvasRenderer), typeof(Level2LiquidSurfaceGraphic));
-            liquidObject.layer = 5;
-            RectTransform rect = (RectTransform)liquidObject.transform;
-            rect.SetParent(icon, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            liquid = liquidObject.transform;
+            liquidGraphic.raycastTarget = false;
+            liquidGraphic.Configure(initialFill, liquidColor, 0.085f, 0.73f, 0.147f, 0.147f);
+            liquid.gameObject.SetActive(false);
         }
-        Level2LiquidSurfaceGraphic liquidGraphic = liquid.GetComponent<Level2LiquidSurfaceGraphic>();
-        if (liquidGraphic == null)
-            liquidGraphic = UnityEditor.Undo.AddComponent<Level2LiquidSurfaceGraphic>(liquid.gameObject);
-        liquidGraphic.raycastTarget = false;
-        liquidGraphic.Configure(initialFill, liquidColor, 0.085f, 0.73f, 0.147f, 0.147f);
-        // Keep the tube liquid in front of the single-layer glass sprite. Its
-        // custom narrow mesh stays inside the tube silhouette and remains visible.
-        liquid.SetAsLastSibling();
 
         Transform glass = icon.Find("TubeGlass");
-        if (glass == null)
+        if (glass != null)
         {
-            GameObject glassObject = new GameObject("TubeGlass", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            glassObject.layer = 5;
-            RectTransform rect = (RectTransform)glassObject.transform;
-            rect.SetParent(icon, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            glass = glassObject.transform;
+            glass.gameObject.SetActive(false);
         }
-        Image glassImage = glass.GetComponent<Image>();
-        glassImage.sprite = emptyGlass;
-        glassImage.preserveAspect = true;
-        glassImage.raycastTarget = false;
-        glass.SetAsFirstSibling();
         UnityEditor.EditorUtility.SetDirty(icon.gameObject);
     }
 
@@ -497,6 +479,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         _liquidImage = lab.Find("BeakerAssembly/Liquid").GetComponent<Image>();
         _liquidImage.enabled = false;
         _liquidSurface = lab.Find("BeakerAssembly/DynamicLiquid").GetComponent<Level2LiquidSurfaceGraphic>();
+        _liquidSurface.SetContainerImage(_beakerImage);
         _whiteSprite = _liquidImage.sprite;
         _waterSourceImage = lab.Find("WaterSource/MaterialIcon").GetComponent<Image>();
         _so3SourceImage = lab.Find("SO3Source/MaterialIcon").GetComponent<Image>();
@@ -958,6 +941,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         {
             _hasReacted = true;
             EmitMistBurst();
+            yield return AnimateReactionColor(new Color32(247, 250, 241, 255), 0.48f);
             SetLocalized(_reactionStatus, _orderCorrect ? "level2.status.wait" : "level2.status.order");
             yield return ReactionWait(amount);
         }
@@ -976,7 +960,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     {
         Image source = material == Level2MaterialKind.Water ? _waterSourceImage : _so3SourceImage;
         Level2LiquidSurfaceGraphic stock = material == Level2MaterialKind.Water ? _waterTubeLiquid : _so3TubeLiquid;
-        if (source == null || stock == null || _fxRoot == null || _beakerImage == null || _liquidSurface == null)
+        if (source == null || _fxRoot == null || _beakerImage == null || _liquidSurface == null)
             yield break;
 
         RectTransform vessel = source.rectTransform;
@@ -1009,10 +993,8 @@ public sealed class Level2SequenceController : MonoBehaviour
         Color sourceTint = material == Level2MaterialKind.Water
             ? new Color32(48, 177, 250, 245)
             : new Color32(220, 239, 244, 232);
-        Color startColor = previousVolume > 0f ? _liquidSurface.LiquidColor : sourceTint;
-        Color endColor = _waterMl > 0f && _so3Ml > 0f
-            ? new Color32(222, 243, 248, 238)
-            : material == Level2MaterialKind.Water ? new Color32(48, 177, 250, 245) : new Color32(220, 239, 244, 232);
+        Color beakerColor = previousVolume > 0f ? _liquidSurface.LiquidColor
+            : material == Level2MaterialKind.Water ? new Color32(48, 177, 250, 255) : new Color32(220, 239, 244, 255);
         float startingFill = Mathf.Clamp01(previousVolume / BeakerLimitMl);
         float targetFill = Mathf.Clamp01(nextVolume / BeakerLimitMl);
         float stockStart = stock.FillAmount;
@@ -1028,15 +1010,17 @@ public sealed class Level2SequenceController : MonoBehaviour
             Vector3 spout = vessel.TransformPoint(new Vector3(0f, vessel.rect.height * 0.46f, 0f));
             Vector3 surface = _liquidSurface.GetLiquidSurfaceWorldPos();
             stream.SetFlow(spout, surface, sourceTint, flow, 25f);
-            _liquidSurface.SetLiquidColor(Color.Lerp(startColor, endColor, flow));
+            _liquidSurface.SetLiquidColor(beakerColor);
             _liquidSurface.SetFillAmount(Mathf.Lerp(startingFill, targetFill, flow));
-            stock.SetFillAmount(Mathf.Lerp(stockStart, stockEnd, flow));
+            if (stock != null)
+                stock.SetFillAmount(Mathf.Lerp(stockStart, stockEnd, flow));
             yield return null;
         }
         stream.StopFlow();
-        _liquidSurface.SetLiquidColor(endColor);
+        _liquidSurface.SetLiquidColor(beakerColor);
         _liquidSurface.SetFillAmount(targetFill);
-        stock.SetFillAmount(stockEnd);
+        if (stock != null)
+            stock.SetFillAmount(stockEnd);
         _liquidSurface.AddWobbleImpulse(0.7f);
         yield return new WaitForSecondsRealtime(0.12f);
         Destroy(streamObject);
@@ -1064,12 +1048,6 @@ public sealed class Level2SequenceController : MonoBehaviour
 
     private IEnumerator AnimateLiquidFill(float fromVolume, float toVolume)
     {
-        Color waterTint = new Color32(42, 169, 255, 232);
-        Color clearProductTint = new Color32(247, 250, 241, 224);
-        Color clearSulfurTrioxideTint = new Color32(218, 239, 243, 220);
-        Color tint = _waterMl > 0f && _so3Ml > 0f ? clearProductTint
-            : _so3Ml > 0f ? clearSulfurTrioxideTint : waterTint;
-        _liquidSurface.SetLiquidColor(tint);
         const float duration = 0.48f;
         float elapsed = 0f;
         while (elapsed < duration)
@@ -1079,6 +1057,21 @@ public sealed class Level2SequenceController : MonoBehaviour
             yield return null;
         }
         SetLiquidFill(toVolume);
+    }
+
+    private IEnumerator AnimateReactionColor(Color reactionColor, float duration)
+    {
+        if (_liquidSurface == null)
+            yield break;
+        Color start = _liquidSurface.LiquidColor;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            _liquidSurface.SetLiquidColor(Color.Lerp(start, reactionColor, Mathf.Clamp01(elapsed / duration)));
+            yield return null;
+        }
+        _liquidSurface.SetLiquidColor(reactionColor);
     }
 
     private IEnumerator ReactionWait(float addedAmount)
@@ -1166,10 +1159,10 @@ public sealed class Level2SequenceController : MonoBehaviour
         float volume = _waterMl + _so3Ml;
         if (_liquidSurface == null)
             return;
-        Color waterTint = new Color32(42, 169, 255, 232);
-        Color productTint = new Color32(247, 250, 241, 224);
-        Color so3Tint = new Color32(218, 239, 243, 220);
-        _liquidSurface.SetLiquidColor(_waterMl > 0f && _so3Ml > 0f ? productTint : _so3Ml > 0f ? so3Tint : waterTint);
+        Color waterTint = new Color32(48, 177, 250, 255);
+        Color productTint = new Color32(247, 250, 241, 255);
+        Color so3Tint = new Color32(220, 239, 244, 255);
+        _liquidSurface.SetLiquidColor(_hasReacted ? productTint : _so3Ml > 0f && _waterMl <= 0f ? so3Tint : waterTint);
         SetLiquidFill(volume);
     }
 
