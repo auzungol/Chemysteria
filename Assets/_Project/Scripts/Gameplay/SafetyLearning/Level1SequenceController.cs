@@ -32,6 +32,7 @@ public sealed class Level1SequenceController : MonoBehaviour
     private TMP_Text _tutorialBody;
     private TMP_Text _tutorialIconLabel;
     private Image _tutorialIconImage;
+    private Vector2 _tutorialIconMaxSize;
     private TMP_Text _tutorialPage;
     private TMP_Text _tutorialButtonLabel;
     private Button _tutorialPreviousButton;
@@ -109,6 +110,8 @@ public sealed class Level1SequenceController : MonoBehaviour
             _whiteSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
             BuildInterface(canvas.transform);
         }
+        if (_tutorialIconImage != null)
+            _tutorialIconMaxSize = _tutorialIconImage.rectTransform.sizeDelta;
         ShowTutorialCard(0);
     }
 
@@ -442,11 +445,34 @@ public sealed class Level1SequenceController : MonoBehaviour
         SetLocalized(_tutorialBody, card.BodyKey);
         SetLocalized(_tutorialIconLabel, card.IconLabelKey);
         Sprite lessonIcon = _tutorialIndex > 0 ? _lessonIcons[_tutorialIndex - 1] : null;
-        _tutorialIconImage.sprite = lessonIcon != null ? lessonIcon : _whiteSprite;
-        _tutorialIconImage.color = lessonIcon != null ? Color.white : new Color32(235, 238, 246, 255);
-        _tutorialIconLabel.gameObject.SetActive(lessonIcon == null);
+        bool hasLessonIcon = lessonIcon != null;
+        _tutorialIconImage.gameObject.SetActive(hasLessonIcon);
+        _tutorialIconLabel.gameObject.SetActive(!hasLessonIcon);
+        if (hasLessonIcon)
+        {
+            _tutorialIconImage.sprite = lessonIcon;
+            _tutorialIconImage.color = Color.white;
+            _tutorialIconImage.type = Image.Type.Simple;
+            _tutorialIconImage.preserveAspect = true;
+            FitTutorialIconToAsset(lessonIcon);
+        }
         SetLocalized(_tutorialPage, "level1.cardIndicator", _tutorialIndex + 1, Level1Content.Cards.Length);
         SetLocalized(_tutorialButtonLabel, _tutorialIndex == Level1Content.Cards.Length - 1 ? "level1.startQuiz" : "level1.next");
+    }
+
+    private void FitTutorialIconToAsset(Sprite sprite)
+    {
+        RectTransform iconRect = _tutorialIconImage.rectTransform;
+        if (iconRect == null || sprite == null || _tutorialIconMaxSize.x <= 0f || _tutorialIconMaxSize.y <= 0f)
+            return;
+
+        float aspect = sprite.rect.width / Mathf.Max(sprite.rect.height, 0.01f);
+        Vector2 fittedSize = _tutorialIconMaxSize;
+        if (fittedSize.x / fittedSize.y > aspect)
+            fittedSize.x = fittedSize.y * aspect;
+        else
+            fittedSize.y = fittedSize.x / aspect;
+        iconRect.sizeDelta = fittedSize;
     }
 
     private void StartQuiz()
