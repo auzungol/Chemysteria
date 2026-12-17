@@ -111,7 +111,7 @@ public sealed class MainMenuSettingsController : MonoBehaviour
         if (musicLabel != null) musicLabel.text = turkish ? (musicOn ? "Müzik Açık" : "Müzik Kapalı") : (musicOn ? "Music On" : "Music Off");
         if (sfxLabel != null) sfxLabel.text = turkish ? (sfxOn ? "Ses Efektleri Açık" : "Ses Efektleri Kapalı") : (sfxOn ? "SFX On" : "SFX Off");
         if (languageLabel != null) languageLabel.text = turkish ? "Dil" : "Language";
-        if (openLabel != null) openLabel.text = turkish ? "Ayarlar" : "Settings";
-        if (playLabel != null) playLabel.text = turkish ? "Oyna" : "Play";
+        if (openLabel != null) openLabel.text = turkish ? "AYARLAR" : "SETTINGS";
+        if (playLabel != null) playLabel.text = turkish ? "OYNA" : "PLAY";
     }
 }
