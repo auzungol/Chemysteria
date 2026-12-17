@@ -538,8 +538,8 @@ public sealed class Level2SequenceController : MonoBehaviour
         _detailsTitle = FindText(details, "Title");
         _detailsGoodTitle = FindText(details, "GoodColumn/Title");
         _detailsBadTitle = FindText(details, "BadColumn/Title");
-        _detailsGoodBody = FindText(details, "GoodColumn/Body");
-        _detailsBadBody = FindText(details, "BadColumn/Body");
+        _detailsGoodBody = FindDetailsBody(details.Find("GoodColumn"));
+        _detailsBadBody = FindDetailsBody(details.Find("BadColumn"));
         _detailsCloseButton = details.Find("CloseButton").GetComponent<Button>();
         _detailsCloseLabel = FindText(details, "CloseButton/CloseButtonLabel");
 
@@ -886,22 +886,121 @@ public sealed class Level2SequenceController : MonoBehaviour
         TMP_Text body = CreateText("Body", column, new Vector2(0.04f, 0f), new Vector2(0.96f, 0.84f),
             Vector2.zero, Vector2.zero, 18, new Color32(65, 30, 98, 255), TextAlignmentOptions.TopLeft);
         body.textWrappingMode = TextWrappingModes.Normal;
+        CreateDetailsScroll(column, body);
+    }
+
+    private void CreateDetailsScroll(Transform column, TMP_Text body)
+    {
+        if (column == null || body == null || column.Find("BodyScroll") != null)
+            return;
+
+        RectTransform sourceRect = body.rectTransform;
+        int siblingIndex = body.transform.GetSiblingIndex();
+        Vector2 anchorMin = sourceRect.anchorMin;
+        Vector2 anchorMax = sourceRect.anchorMax;
+        Vector2 pivot = sourceRect.pivot;
+        Vector2 anchoredPosition = sourceRect.anchoredPosition;
+        Vector2 sizeDelta = sourceRect.sizeDelta;
+        Vector3 localScale = sourceRect.localScale;
+        Quaternion localRotation = sourceRect.localRotation;
+
+        GameObject scrollObject = new GameObject("BodyScroll", typeof(RectTransform), typeof(CanvasRenderer),
+            typeof(Image), typeof(ScrollRect));
+        RectTransform scrollRect = scrollObject.GetComponent<RectTransform>();
+        scrollRect.SetParent(column, false);
+        scrollRect.SetSiblingIndex(siblingIndex);
+        scrollRect.anchorMin = anchorMin;
+        scrollRect.anchorMax = anchorMax;
+        scrollRect.pivot = pivot;
+        scrollRect.anchoredPosition = anchoredPosition;
+        scrollRect.sizeDelta = sizeDelta;
+        scrollRect.localScale = localScale;
+        scrollRect.localRotation = localRotation;
+
+        Image hitTarget = scrollObject.GetComponent<Image>();
+        hitTarget.color = new Color(1f, 1f, 1f, 0f);
+        hitTarget.raycastTarget = true;
+        hitTarget.maskable = true;
+
+        GameObject viewportObject = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+        RectTransform viewport = viewportObject.GetComponent<RectTransform>();
+        viewport.SetParent(scrollRect, false);
+        viewport.anchorMin = Vector2.zero;
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = Vector2.zero;
+        viewport.offsetMax = Vector2.zero;
+
+        body.transform.SetParent(viewport, false);
+        body.name = "BodyText";
+        RectTransform content = body.rectTransform;
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = Vector2.zero;
+        content.localScale = Vector3.one;
+        content.localRotation = Quaternion.identity;
+
+        ContentSizeFitter fitter = body.GetComponent<ContentSizeFitter>();
+        if (fitter == null)
+            fitter = body.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        body.textWrappingMode = TextWrappingModes.Normal;
+        body.overflowMode = TextOverflowModes.Overflow;
+        body.raycastTarget = false;
+
+        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.inertia = true;
+        scroll.scrollSensitivity = 35f;
     }
 
 #if UNITY_EDITOR
     private void EnsureGeneratedDetailsColumns(Transform root)
     {
         Transform details = root.Find("ResultsView/DetailsOverlay/DetailsPanel");
-        if (details == null || details.Find("GoodColumn") != null)
+        if (details == null)
             return;
-        Transform oldBody = details.Find("Body");
-        if (oldBody != null) oldBody.gameObject.SetActive(false);
-        CreateDetailsColumn(details, "GoodColumn", new Vector2(0.10f, 0.29f), new Vector2(0.48f, 0.73f));
-        CreateDetailsColumn(details, "BadColumn", new Vector2(0.52f, 0.29f), new Vector2(0.90f, 0.73f));
-        Image divider = CreateImage("ColumnDivider", details, new Color32(126, 90, 143, 115),
-            new Vector2(0.5f, 0.31f), new Vector2(0.5f, 0.70f), Vector2.zero, new Vector2(2, 0));
-        divider.raycastTarget = false;
+
+        if (details.Find("GoodColumn") == null)
+        {
+            Transform oldBody = details.Find("Body");
+            if (oldBody != null) oldBody.gameObject.SetActive(false);
+            CreateDetailsColumn(details, "GoodColumn", new Vector2(0.10f, 0.29f), new Vector2(0.48f, 0.73f));
+            Image divider = CreateImage("ColumnDivider", details, new Color32(126, 90, 143, 115),
+                new Vector2(0.5f, 0.31f), new Vector2(0.5f, 0.70f), Vector2.zero, new Vector2(2, 0));
+            divider.raycastTarget = false;
+        }
+        if (details.Find("BadColumn") == null)
+            CreateDetailsColumn(details, "BadColumn", new Vector2(0.52f, 0.29f), new Vector2(0.90f, 0.73f));
+
+        EnsureScrollableDetailsColumn(details.Find("GoodColumn"));
+        EnsureScrollableDetailsColumn(details.Find("BadColumn"));
         UnityEditor.EditorUtility.SetDirty(details.gameObject);
+    }
+
+    private void EnsureScrollableDetailsColumn(Transform column)
+    {
+        if (column == null || column.Find("BodyScroll") != null)
+            return;
+        Transform oldBody = column.Find("Body");
+        TMP_Text body = oldBody != null ? oldBody.GetComponent<TMP_Text>() : null;
+        if (body != null)
+            CreateDetailsScroll(column, body);
+    }
+
+    public void EnsureLevel2DetailsScrolling(Transform canvas)
+    {
+        if (canvas == null)
+            return;
+        Transform root = canvas.Find("Level2Flow");
+        if (root != null)
+            EnsureGeneratedDetailsColumns(root);
     }
 #endif
 
@@ -1399,6 +1498,16 @@ public sealed class Level2SequenceController : MonoBehaviour
             if (target != null)
                 target.text = value;
         }, args));
+    }
+
+    private static TMP_Text FindDetailsBody(Transform column)
+    {
+        if (column == null)
+            return null;
+        Transform bodyText = column.Find("BodyScroll/Viewport/BodyText");
+        if (bodyText == null)
+            bodyText = column.Find("Body");
+        return bodyText != null ? bodyText.GetComponent<TMP_Text>() : null;
     }
 
     private static TMP_Text FindText(Transform parent, string path)
