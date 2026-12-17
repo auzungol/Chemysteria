@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -34,6 +34,7 @@ public sealed class Level1SequenceController : MonoBehaviour
     private Image _tutorialIconImage;
     private TMP_Text _tutorialPage;
     private TMP_Text _tutorialButtonLabel;
+    private Button _tutorialPreviousButton;
 
     private TMP_Text _quizHeader;
     private TMP_Text _quizProgress;
@@ -197,6 +198,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         _tutorialIconLabel = FindText(tutorialCard, "EquipmentPlaceholder/EquipmentIconLabel");
         Button tutorialNext = tutorialCard.Find("NextButton").GetComponent<Button>();
         tutorialNext.onClick.AddListener(AdvanceTutorial);
+        _tutorialPreviousButton = tutorialCard.Find("PreviousButton").GetComponent<Button>();
+        _tutorialPreviousButton.onClick.AddListener(() => ShowTutorialCard(_tutorialIndex - 1));
         _tutorialButtonLabel = FindText(tutorialCard, "NextButton/NextButtonLabel");
 
         Transform quizCard = root.Find("QuizView/QuizCard");
@@ -305,8 +308,12 @@ public sealed class Level1SequenceController : MonoBehaviour
         _tutorialIconLabel = CreateText("EquipmentIconLabel", _tutorialIconImage.rectTransform, Vector2.zero, Vector2.one,
             Vector2.zero, Vector2.zero, 13, MutedInk, TextAlignmentOptions.Center);
 
+        Button previous = CreateButton("PreviousButton", card, "", new Vector2(0, 0), new Vector2(0, 0),
+            new Vector2(68, 70), new Vector2(82, 82), Color.white);
+        _tutorialPreviousButton = previous;
+        previous.onClick.AddListener(() => ShowTutorialCard(_tutorialIndex - 1));
         Button next = CreateButton("NextButton", card, "", new Vector2(1, 0), new Vector2(1, 0),
-            new Vector2(-132, 70), new Vector2(220, 72), Accent);
+            new Vector2(-68, 70), new Vector2(82, 82), Color.white);
         _tutorialButtonLabel = next.GetComponentInChildren<TMP_Text>();
         next.onClick.AddListener(AdvanceTutorial);
     }
@@ -428,6 +435,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         _tutorialView.SetActive(true);
         _quizView.SetActive(false);
         _resultsView.SetActive(false);
+        if (_tutorialPreviousButton != null)
+            _tutorialPreviousButton.gameObject.SetActive(_tutorialIndex > 0);
         SetLocalized(_tutorialHeader, "level1.header");
         SetLocalized(_tutorialTitle, card.TitleKey);
         SetLocalized(_tutorialBody, card.BodyKey);

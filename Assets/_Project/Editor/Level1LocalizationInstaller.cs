@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using TMPro;
@@ -13,7 +13,7 @@ public static class Level1LocalizationInstaller
     private const string QuizButtonSpritePath = "Assets/_Project/Sprites/Buttons/optionbutton.png";
     private const string ResultsBackgroundPath = "Assets/_Project/Sprites/Common/gameplay bg.png";
     private const string ResultsWindowPath = "Assets/_Project/Sprites/Common/window.png";
-    private const string ResultsButtonPath = "Assets/_Project/Sprites/Buttons/button frame.png";
+    private const string ResultsButtonPath = "Assets/_Project/Sprites/Buttons/next.png";
     private const string ResultsContinueIconPath = "Assets/_Project/Sprites/Buttons/continue.png";
     private const string ResultsStarPath = "Assets/_Project/Sprites/Buttons/star.png";
     private const string ResultsPrefabPath = "Assets/_Project/Prefabs/UI/CommonResultsPanel.prefab";
@@ -178,10 +178,10 @@ public static class Level1LocalizationInstaller
 
         Sprite optionButton = AssetDatabase.LoadAssetAtPath<Sprite>(QuizButtonSpritePath);
         Button tutorialNext = flow.Find("TutorialView/TutorialCard/NextButton").GetComponent<Button>();
-        SetButtonTint(tutorialNext, false, optionButton);
+        SetButtonTint(tutorialNext, true, AssetDatabase.LoadAssetAtPath<Sprite>(ResultsButtonPath));
 
         Button quizNext = flow.Find("QuizView/QuizCard/QuizNextButton").GetComponent<Button>();
-        SetButtonTint(quizNext, true, optionButton);
+        SetButtonTint(quizNext, true, AssetDatabase.LoadAssetAtPath<Sprite>(ResultsButtonPath));
 
         for (int i = 1; i <= 4; i++)
         {
@@ -198,8 +198,12 @@ public static class Level1LocalizationInstaller
 
         SetImageSprite(results.Find("ResultsBackground"), ResultsBackgroundPath, true);
         SetImageSprite(results.Find("ResultsCard"), ResultsWindowPath, true);
-        SetImageSprite(results.Find("ResultsCard/ResultsNextButton"), ResultsButtonPath, false);
-        SetImageSprite(results.Find("ResultsCard/ResultsNextButton/ContinueIcon"), ResultsContinueIconPath, true);
+        SetImageSprite(results.Find("ResultsCard/ResultsNextButton"), ResultsButtonPath, true);
+        Transform resultButton = results.Find("ResultsCard/ResultsNextButton");
+        RectTransform resultButtonRect = resultButton != null ? resultButton.GetComponent<RectTransform>() : null;
+        if (resultButtonRect != null) resultButtonRect.sizeDelta = new Vector2(100, 100);
+        Transform continueIcon = resultButton != null ? resultButton.Find("ContinueIcon") : null;
+        if (continueIcon != null) continueIcon.gameObject.SetActive(false);
         for (int i = 1; i <= 3; i++)
             SetImageSprite(results.Find("ResultsCard/StarsRow/Star" + i), ResultsStarPath, true);
         SetAnchors(results.Find("ResultsCard/ResultsHeader"), new Vector2(0.16f, 0.70f), new Vector2(0.84f, 0.76f));
@@ -215,7 +219,7 @@ public static class Level1LocalizationInstaller
         TMP_Text continueLabel = results.Find("ResultsCard/ResultsNextButton/ResultsNextButtonLabel")?.GetComponent<TMP_Text>();
         if (continueLabel != null)
         {
-            continueLabel.fontSize = 25;
+            continueLabel.gameObject.SetActive(false);
             EditorUtility.SetDirty(continueLabel);
         }
 

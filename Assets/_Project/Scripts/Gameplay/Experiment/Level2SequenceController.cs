@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Text;
 using TMPro;
@@ -80,6 +80,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     private Slider _quantitySlider;
     private CommonResultsPanel _commonResultsPanel;
     private Button _tutorialNextButton;
+    private Button _tutorialPreviousButton;
     private Button _assistantHintButton;
     private Button _finishButton;
     private Button _quantityConfirmButton;
@@ -150,6 +151,9 @@ public sealed class Level2SequenceController : MonoBehaviour
             SetGeneratedStretch(existing, "LaboratoryView/WaitOverlay");
             SetGeneratedImageSprite(existing, "TutorialView/TutorialCard", UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Common/panel.png"));
             SetGeneratedImageSprite(existing, "TutorialView/TutorialCard/LessonImage/Icon", assistant);
+            EnsureTutorialPreviousButton(existing);
+            SetGeneratedImageSprite(existing, "TutorialView/TutorialCard/PreviousButton", UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Buttons/back.png"));
+            SetGeneratedImageSprite(existing, "TutorialView/TutorialCard/NextButton", UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Buttons/next.png"));
             SetGeneratedImageSprite(existing, "LaboratoryView/BeakerAssembly/MainBeaker", beaker);
             EnsureGeneratedDropTarget(existing);
             SetGeneratedImageSprite(existing, "LaboratoryView/WaterSource/MaterialIcon", water);
@@ -162,6 +166,21 @@ public sealed class Level2SequenceController : MonoBehaviour
             EnsureGeneratedDetailsColumns(existing);
             UnityEditor.EditorUtility.SetDirty(existing.gameObject);
         }
+    }
+
+    private void EnsureTutorialPreviousButton(Transform root)
+    {
+        Transform card = root.Find("TutorialView/TutorialCard");
+        if (card == null || card.Find("PreviousButton") != null)
+            return;
+
+        Button previous = CreateButton("PreviousButton", card, Color.white,
+            new Vector2(0.20f, 0.20f), new Vector2(0.20f, 0.20f), Vector2.zero,
+            new Vector2(88, 88), Color.white, "Assets/_Project/Sprites/Buttons/back.png");
+        TMP_Text label = FindText(previous.transform, "PreviousButtonLabel");
+        if (label != null)
+            label.gameObject.SetActive(false);
+        previous.gameObject.SetActive(false);
     }
 
     private static void SetGeneratedChildActive(Transform root, string path)
@@ -447,6 +466,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         _tutorialImage = tutorialCard.Find("LessonImage/Icon").GetComponent<Image>();
         _tutorialPage = FindText(tutorialCard, "Page");
         _tutorialNextButton = tutorialCard.Find("NextButton").GetComponent<Button>();
+        _tutorialPreviousButton = tutorialCard.Find("PreviousButton").GetComponent<Button>();
         _tutorialNextLabel = FindText(tutorialCard, "NextButton/NextButtonLabel");
 
         Transform lab = root.Find("LaboratoryView");
@@ -526,6 +546,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (_listenersBound)
             return;
         _tutorialNextButton.onClick.AddListener(AdvanceTutorial);
+        _tutorialPreviousButton.onClick.AddListener(() => ShowTutorialCard(_tutorialIndex - 1));
         _assistantHintButton.onClick.AddListener(ShowNextHint);
         _finishButton.onClick.AddListener(FinishExperiment);
         _quantitySlider.onValueChanged.AddListener(UpdateAmountValue);
@@ -612,10 +633,11 @@ public sealed class Level2SequenceController : MonoBehaviour
         _tutorialBody = CreateText("CardBody", card, new Vector2(0.38f, 0.36f), new Vector2(0.88f, 0.58f),
             Vector2.zero, Vector2.zero, 23, new Color32(250, 237, 220, 255), TextAlignmentOptions.TopLeft);
         _tutorialBody.textWrappingMode = TextWrappingModes.Normal;
-        Button next = CreateButton("NextButton", card, Color.white, new Vector2(0.68f, 0.20f), new Vector2(0.68f, 0.20f),
-            Vector2.zero, new Vector2(330, 80), new Color32(61, 28, 92, 255), "Assets/_Project/Sprites/Buttons/optionbutton.png");
-        _tutorialNextButton = next;
-        _tutorialNextLabel = FindText(next.transform, "NextButtonLabel");
+        _tutorialPreviousButton = CreateButton("PreviousButton", card, Color.white, new Vector2(0.20f, 0.20f), new Vector2(0.20f, 0.20f),
+            Vector2.zero, new Vector2(88, 88), Color.white, "Assets/_Project/Sprites/Buttons/back.png");
+        _tutorialNextButton = CreateButton("NextButton", card, Color.white, new Vector2(0.80f, 0.20f), new Vector2(0.80f, 0.20f),
+            Vector2.zero, new Vector2(88, 88), Color.white, "Assets/_Project/Sprites/Buttons/next.png");
+        _tutorialNextLabel = FindText(_tutorialNextButton.transform, "NextButtonLabel");
     }
 
     private void BuildLaboratoryView()
@@ -909,6 +931,8 @@ public sealed class Level2SequenceController : MonoBehaviour
         _labView.SetActive(false);
         _resultsView.SetActive(false);
         _tutorialIndex = Mathf.Clamp(index, 0, Level2Content.Cards.Length - 1);
+        if (_tutorialPreviousButton != null)
+            _tutorialPreviousButton.gameObject.SetActive(_tutorialIndex > 0);
         Level2TutorialCard card = Level2Content.Cards[_tutorialIndex];
         _tutorialPage.text = string.Format("{0} / {1}", _tutorialIndex + 1, Level2Content.Cards.Length);
         SetLocalized(_tutorialHeader, "level2.tutorial.header");
