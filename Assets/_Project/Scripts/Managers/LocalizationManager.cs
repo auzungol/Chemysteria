@@ -9,6 +9,7 @@ public class LocalizationManager : MonoBehaviour
     private const string DefaultLanguage = "en-US";
 
     public static LocalizationManager Instance { get; private set; }
+    public bool IsInitialized => isInitialized;
 
     private bool isInitialized;
 

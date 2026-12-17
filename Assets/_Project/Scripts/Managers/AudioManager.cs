@@ -21,10 +21,14 @@ public class AudioManager : MonoBehaviour
 
     private const string MusicVolumeKey = "MusicVolume";
     private const string SFXVolumeKey = "SFXVolume";
+    private const string MusicEnabledKey = "MusicEnabled";
+    private const string SFXEnabledKey = "SFXEnabled";
     private readonly HashSet<Button> hookedButtons = new HashSet<Button>();
     private float nextButtonScan;
     private float musicVolume = 0.5f;
     private float sfxVolume = 1f;
+    private bool musicEnabled = true;
+    private bool sfxEnabled = true;
 
     private void Awake()
     {
@@ -38,6 +42,8 @@ public class AudioManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.5f);
         sfxVolume = PlayerPrefs.GetFloat(SFXVolumeKey, 1f);
+        musicEnabled = PlayerPrefs.GetInt(MusicEnabledKey, 1) != 0;
+        sfxEnabled = PlayerPrefs.GetInt(SFXEnabledKey, 1) != 0;
         ConfigureSources();
         ApplyVolumes();
         SceneManager.sceneLoaded += OnSceneLoaded;
@@ -162,6 +168,24 @@ public class AudioManager : MonoBehaviour
         sfxSource.loop = false;
     }
 
+    public bool IsMusicEnabled => musicEnabled;
+    public bool IsSFXEnabled => sfxEnabled;
+
+    public void SetMusicEnabled(bool enabled)
+    {
+        musicEnabled = enabled;
+        ApplyVolumes();
+        PlayerPrefs.SetInt(MusicEnabledKey, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public void SetSFXEnabled(bool enabled)
+    {
+        sfxEnabled = enabled;
+        ApplyVolumes();
+        PlayerPrefs.SetInt(SFXEnabledKey, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
     public void SetMusicVolume(float volume)
     {
         musicVolume = Mathf.Clamp01(volume);
@@ -180,7 +204,7 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyVolumes()
     {
-        if (musicSource != null) musicSource.volume = musicVolume;
-        if (sfxSource != null) sfxSource.volume = sfxVolume;
+        if (musicSource != null) musicSource.volume = musicVolume * (musicEnabled ? 1f : 0f);
+        if (sfxSource != null) sfxSource.volume = sfxVolume * (sfxEnabled ? 1f : 0f);
     }
 }
