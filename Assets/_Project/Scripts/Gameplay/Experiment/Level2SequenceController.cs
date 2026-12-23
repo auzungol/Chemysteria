@@ -24,6 +24,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     [SerializeField] private Sprite quantitySliderTrackSprite;
     [SerializeField] private Sprite quantitySliderFillSprite;
     [SerializeField] private Sprite quantitySliderHandleSprite;
+    [SerializeField] private Sprite waitClockSprite;
 
     private GameObject _flowRoot;
     private GameObject _tutorialView;
@@ -63,6 +64,8 @@ public sealed class Level2SequenceController : MonoBehaviour
     private TMP_Text _elapsedValue;
     private TMP_Text _waitValue;
     private TMP_Text _waitCaption;
+    private Image _waitClockImage;
+    private Vector3 _waitClockBaseScale = Vector3.one;
     private TMP_Text _finishLabel;
     private TMP_Text _detailsButtonLabel;
     private TMP_Text _detailsTitle;
@@ -636,6 +639,22 @@ public sealed class Level2SequenceController : MonoBehaviour
         _quantityConfirmLabel = FindText(quantity, "ConfirmButton/ConfirmButtonLabel");
         _quantityCancelButton = quantity.Find("CancelButton").GetComponent<Button>();
         _quantityCancelLabel = FindText(quantity, "CancelButton/CancelButtonLabel");
+        Transform waitClock = root.Find("LaboratoryView/WaitOverlay/WaitClock");
+        _waitClockImage = waitClock != null ? waitClock.GetComponent<Image>() : null;
+        if (_waitClockImage != null)
+        {
+            if (waitClockSprite == null)
+                waitClockSprite = LoadProjectSprite("Assets/_Project/Sprites/Level2/saat.png");
+            if (waitClockSprite != null)
+                _waitClockImage.sprite = waitClockSprite;
+            _waitClockImage.preserveAspect = true;
+            _waitClockImage.color = Color.white;
+            _waitClockBaseScale = waitClock.localScale;
+            Transform minuteHand = waitClock.Find("ClockHandMinute");
+            Transform hourHand = waitClock.Find("ClockHandHour");
+            if (minuteHand != null) minuteHand.gameObject.SetActive(false);
+            if (hourHand != null) hourHand.gameObject.SetActive(false);
+        }
         _waitValue = FindText(root.Find("LaboratoryView/WaitOverlay"), "WaitClock/Seconds");
         _waitCaption = FindText(root.Find("LaboratoryView/WaitOverlay"), "WaitCaption");
 
@@ -1540,6 +1559,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         Coroutine mist = StartCoroutine(ContinuousMist());
         float seconds = Mathf.Clamp(2f + addedAmount * 0.16f, 3f, 9f);
         Coroutine heat = StartCoroutine(AnimateReactionHeat(seconds));
+        Coroutine clockPulse = StartCoroutine(PulseWaitClock());
         while (seconds > 0f)
         {
             _waitValue.text = Mathf.CeilToInt(seconds).ToString("00");
@@ -1548,12 +1568,34 @@ public sealed class Level2SequenceController : MonoBehaviour
         }
         StopCoroutine(mist);
         StopCoroutine(heat);
+        StopCoroutine(clockPulse);
+        if (_waitClockImage != null)
+            _waitClockImage.rectTransform.localScale = _waitClockBaseScale;
         if (_heatGlow != null)
             _heatGlow.color = new Color(1f, 0.54f, 0.12f, 0f);
         _waitOverlay.SetActive(false);
         if (AudioManager.Instance != null) AudioManager.Instance.StopSFX();
         _isLocked = false;
         SetLocalized(_reactionStatus, _overflowed ? "level2.status.overflow" : "level2.status.complete");
+    }
+
+    private IEnumerator PulseWaitClock()
+    {
+        if (_waitClockImage == null)
+            yield break;
+
+        RectTransform clockRect = _waitClockImage.rectTransform;
+        float elapsed = 0f;
+        while (_waitOverlay.activeSelf)
+        {
+            elapsed += PausePanelController.DeltaTime;
+            float phase = (elapsed % 1f) * Mathf.PI * 2f;
+            float pulse = Mathf.Max(0f, Mathf.Sin(phase));
+            float scale = 1f + pulse * 0.12f;
+            clockRect.localScale = Vector3.Scale(_waitClockBaseScale, new Vector3(scale, scale, 1f));
+            yield return null;
+        }
+        clockRect.localScale = _waitClockBaseScale;
     }
 
     private IEnumerator ContinuousMist()
