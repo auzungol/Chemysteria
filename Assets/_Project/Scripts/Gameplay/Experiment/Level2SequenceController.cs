@@ -44,6 +44,9 @@ public sealed class Level2SequenceController : MonoBehaviour
     private TMP_Text _tutorialNextLabel;
     private Image _tutorialImage;
     private TMP_Text _hintText;
+    private CanvasGroup _hintCanvasGroup;
+    private Coroutine _hintFadeCoroutine;
+    private bool _hintVisible;
     private TMP_Text _quantityTitle;
     private TMP_Text _quantityInstruction;
     private TMP_Text _quantityMaterial;
@@ -102,7 +105,6 @@ public sealed class Level2SequenceController : MonoBehaviour
     private Sprite _whiteSprite;
     private Level2MaterialKind _pendingMaterial;
     private int _tutorialIndex;
-    private int _hintIndex = -1;
     private float _waterMl;
     private float _so3Ml;
     private float _lastReactedMoles;
@@ -550,6 +552,13 @@ public sealed class Level2SequenceController : MonoBehaviour
         _waitOverlay = root.Find("LaboratoryView/WaitOverlay").gameObject;
         _resultsView = root.Find("ResultsView").gameObject;
         _hintPanel = root.Find("LaboratoryView/AssistantHintPanel").gameObject;
+        _hintCanvasGroup = _hintPanel.GetComponent<CanvasGroup>();
+        if (_hintCanvasGroup == null)
+            _hintCanvasGroup = _hintPanel.AddComponent<CanvasGroup>();
+        _hintCanvasGroup.alpha = 0f;
+        _hintCanvasGroup.interactable = false;
+        _hintCanvasGroup.blocksRaycasts = false;
+        _hintPanel.SetActive(false);
         _detailsPanel = root.Find("ResultsView/DetailsOverlay").gameObject;
         _waitMistLayer = EnsureWaitMistLayer(_waitOverlay.transform);
 
@@ -806,6 +815,10 @@ public sealed class Level2SequenceController : MonoBehaviour
         GameObject hint = CreatePanel("AssistantHintPanel", _labView.transform, new Vector2(0.18f, 0.84f), new Vector2(0.18f, 0.84f),
             new Vector2(370, 160), new Color32(63, 29, 94, 242));
         _hintPanel = hint;
+        _hintCanvasGroup = hint.AddComponent<CanvasGroup>();
+        _hintCanvasGroup.alpha = 0f;
+        _hintCanvasGroup.interactable = false;
+        _hintCanvasGroup.blocksRaycasts = false;
         _hintText = CreateText("HintText", hint.transform, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.92f),
             Vector2.zero, Vector2.zero, 18, new Color32(255, 247, 230, 255), TextAlignmentOptions.Center);
         _hintPanel.SetActive(false);
@@ -1641,9 +1654,95 @@ public sealed class Level2SequenceController : MonoBehaviour
 
     private void ShowNextHint()
     {
-        _hintIndex = (_hintIndex + 1) % 3;
+        if (_hintCanvasGroup == null)
+            _hintCanvasGroup = _hintPanel.GetComponent<CanvasGroup>() ?? _hintPanel.AddComponent<CanvasGroup>();
+
+        if (_hintVisible)
+        {
+            if (_hintFadeCoroutine != null)
+                StopCoroutine(_hintFadeCoroutine);
+            _hintFadeCoroutine = StartCoroutine(FadeHintOut());
+            return;
+        }
+
+        bool turkish = LocalizationSettings.SelectedLocale != null &&
+            LocalizationSettings.SelectedLocale.Identifier.Code.StartsWith("tr");
+        if (_isLocked)
+        {
+            _hintText.text = turkish
+                ? "Tepkime sürüyor; işlem bitene kadar bekle."
+                : "The reaction is in progress; wait for it to finish.";
+        }
+        else if (_waterMl <= 0f)
+        {
+            _hintText.text = turkish
+                ? "Önce behere su ekle."
+                : "Add water to the beaker first.";
+        }
+        else if (_so3Ml <= 0f)
+        {
+            _hintText.text = turkish
+                ? "Şimdi SO₃’ü küçük miktarlarda ekle ve ısıyı izle."
+                : "Now add SO₃ in small amounts and watch the temperature.";
+        }
+        else
+        {
+            float targetWaterMl = _so3Ml * WaterPerSulfurTrioxideMl;
+            float ratioError = targetWaterMl > 0f ? Mathf.Abs(_waterMl - targetWaterMl) / targetWaterMl : 1f;
+            if (_overflowed)
+            {
+                _hintText.text = turkish
+                    ? "Beher sınırı aşıldı; başka madde ekleme ve deneyi bitir."
+                    : "The beaker limit was exceeded; add nothing else and finish the experiment.";
+            }
+            else if (ratioError > 0.20f && _waterMl < targetWaterMl)
+            {
+                _hintText.text = turkish
+                    ? "Karışım oranı için biraz daha su ekle; hedef yaklaşık 1 mL SO₃ başına 0,44 mL su."
+                    : "Add a little more water; target about 0.44 mL water per 1 mL SO₃.";
+            }
+            else if (ratioError > 0.20f)
+            {
+                _hintText.text = turkish
+                    ? "Karışım oranı için küçük miktarlarda SO₃ ekle; hedef yaklaşık 1 mL SO₃ başına 0,44 mL su."
+                    : "Add SO₃ in small amounts; target about 0.44 mL water per 1 mL SO₃.";
+            }
+            else
+            {
+                _hintText.text = turkish
+                    ? "Oran uygun görünüyor; tepkimenin bitmesini bekle, ardından deneyi tamamla."
+                    : "The ratio looks right; wait for the reaction to finish, then complete the experiment.";
+            }
+        }
+
+        if (_hintFadeCoroutine != null)
+            StopCoroutine(_hintFadeCoroutine);
         _hintPanel.SetActive(true);
-        SetLocalized(_hintText, "level2.hint." + _hintIndex);
+        _hintVisible = true;
+        _hintCanvasGroup.alpha = 1f;
+        _hintFadeCoroutine = StartCoroutine(FadeHintAfterDelay());
+    }
+
+    private IEnumerator FadeHintAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(3f);
+        yield return FadeHintOut();
+    }
+
+    private IEnumerator FadeHintOut()
+    {
+        const float fadeDuration = 0.6f;
+        float elapsed = 0f;
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            _hintCanvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / fadeDuration);
+            yield return null;
+        }
+        _hintCanvasGroup.alpha = 0f;
+        _hintPanel.SetActive(false);
+        _hintVisible = false;
+        _hintFadeCoroutine = null;
     }
 
     private void Update()
