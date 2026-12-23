@@ -23,7 +23,6 @@ public sealed class Level2SequenceController : MonoBehaviour
     [SerializeField] private Sprite laboratoryBackgroundSprite;
     [SerializeField] private Sprite quantitySliderTrackSprite;
     [SerializeField] private Sprite quantitySliderFillSprite;
-    [SerializeField] private Sprite quantitySliderHandleSprite;
     [SerializeField] private Sprite waitClockSprite;
 
     private GameObject _flowRoot;
@@ -91,9 +90,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     private Level2LiquidSurfaceGraphic _so3TubeLiquid;
     private RectTransform _beakerAssembly;
     private Slider _quantitySlider;
-    private RectTransform _cachedQuantityTrack;
-    private Vector2 _quantityTrackBaseAnchorMin;
-    private Vector2 _quantityTrackBaseAnchorMax;
+    private Image _quantityFillImage;
     private CommonResultsPanel _commonResultsPanel;
     private Button _tutorialNextButton;
     private Button _tutorialPreviousButton;
@@ -190,90 +187,23 @@ public sealed class Level2SequenceController : MonoBehaviour
         Transform panel = flow != null ? flow.Find("LaboratoryView/QuantityOverlay/QuantityPanel") : null;
         if (panel == null) return;
 
-        RectTransform panelRect = panel.GetComponent<RectTransform>();
-        panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.anchoredPosition = Vector2.zero;
-        panelRect.sizeDelta = new Vector2(1420f, 800f);
-        Image panelImage = panel.GetComponent<Image>();
-        Sprite frame = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Common/panel.png");
-        if (panelImage != null && frame != null) { panelImage.sprite = frame; panelImage.preserveAspect = true; panelImage.color = Color.white; }
-
-        SetGeneratedRect(panel.Find("Title"), new Vector2(0.18f, 0.80f), new Vector2(0.82f, 0.93f));
-        SetGeneratedRect(panel.Find("Instruction"), new Vector2(0.18f, 0.72f), new Vector2(0.82f, 0.80f));
-        SetGeneratedRect(panel.Find("MaterialName"), new Vector2(0.30f, 0.58f), new Vector2(0.62f, 0.70f));
-        SetGeneratedRect(panel.Find("AmountValue"), new Vector2(0.68f, 0.58f), new Vector2(0.80f, 0.70f));
-        SetGeneratedRect(panel.Find("AmountUnit"), new Vector2(0.80f, 0.58f), new Vector2(0.87f, 0.70f));
         Transform track = panel.Find("AmountSlider/Track");
         Transform fill = panel.Find("AmountSlider/Fill");
-        Transform handle = panel.Find("AmountSlider/Handle");
         Image trackImage = track != null ? track.GetComponent<Image>() : null;
         if (trackImage != null && quantitySliderTrackSprite != null) { trackImage.sprite = quantitySliderTrackSprite; trackImage.color = Color.white; trackImage.type = Image.Type.Sliced; }
         Image fillImage = fill != null ? fill.GetComponent<Image>() : null;
-        if (fillImage != null && quantitySliderFillSprite != null) { fillImage.sprite = quantitySliderFillSprite; fillImage.color = Color.white; fillImage.type = Image.Type.Sliced; }
-
-        Image handleImage = handle != null ? handle.GetComponent<Image>() : null;
-        if (handleImage != null && quantitySliderHandleSprite != null) { handleImage.sprite = quantitySliderHandleSprite; handleImage.color = Color.white; handleImage.preserveAspect = true; }
-
-
-        Transform icon = panel.Find("MaterialIcon");
-        if (icon == null)
+        if (fillImage != null && quantitySliderFillSprite != null) { fillImage.sprite = quantitySliderFillSprite; fillImage.color = Color.white; fillImage.type = Image.Type.Filled; fillImage.fillMethod = Image.FillMethod.Horizontal; fillImage.fillOrigin = 0; }
+        Slider slider = panel.Find("AmountSlider")?.GetComponent<Slider>();
+        if (slider != null)
         {
-            GameObject iconObject = new GameObject("MaterialIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            iconObject.layer = 5; iconObject.transform.SetParent(panel, false); icon = iconObject.transform;
+            slider.fillRect = null;
+            slider.handleRect = null;
+            slider.targetGraphic = null;
+            slider.transition = Selectable.Transition.None;
         }
-        SetGeneratedRect(icon, new Vector2(0.15f, 0.53f), new Vector2(0.28f, 0.72f));
-        Image materialIcon = icon.GetComponent<Image>(); materialIcon.sprite = waterSprite; materialIcon.preserveAspect = true; materialIcon.raycastTarget = false;
-        _quantityDecreaseButton = EnsureQuantityAdjustButton(panel, "DecreaseButton", "−", new Vector2(0.12f, 0.42f));
-        _quantityIncreaseButton = EnsureQuantityAdjustButton(panel, "IncreaseButton", "+", new Vector2(0.88f, 0.42f));
-        _quantityCloseButton = EnsureQuantityCloseButton(panel);
-        SetCenteredQuantityButton(panel.Find("CancelButton"), new Vector2(0.36f, 0.20f), new Vector2(270f, 92f));
-        SetCenteredQuantityButton(panel.Find("ConfirmButton"), new Vector2(0.64f, 0.20f), new Vector2(270f, 92f));
-        TMP_Text title = FindText(panel, "Title"); if (title != null) title.fontSize = 42;
-        TMP_Text instruction = FindText(panel, "Instruction"); if (instruction != null) instruction.fontSize = 24;
-        TMP_Text material = FindText(panel, "MaterialName"); if (material != null) material.fontSize = 34;
-        TMP_Text amount = FindText(panel, "AmountValue"); if (amount != null) amount.fontSize = 40;
-        TMP_Text unit = FindText(panel, "AmountUnit"); if (unit != null) unit.fontSize = 25;
-        TMP_Text cancel = FindText(panel, "CancelButton/CancelButtonLabel"); if (cancel != null) cancel.fontSize = 30;
-        TMP_Text confirm = FindText(panel, "ConfirmButton/ConfirmButtonLabel"); if (confirm != null) confirm.fontSize = 30;
+        Transform handle = panel.Find("AmountSlider/Handle");
+        if (handle != null) handle.gameObject.SetActive(false);
         UnityEditor.EditorUtility.SetDirty(panel.gameObject);
-    }
-
-    private Button EnsureQuantityAdjustButton(Transform panel, string objectName, string symbol, Vector2 anchor)
-    {
-        Transform existing = panel.Find(objectName);
-        Button button = existing != null ? existing.GetComponent<Button>() : CreateButton(objectName, panel, Color.white,
-            anchor, anchor, Vector2.zero, new Vector2(92f, 92f), Color.white, "Assets/_Project/Sprites/Level2/quantity-slider-handle.png");
-        RectTransform rect = button.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = anchor;
-        rect.anchoredPosition = Vector2.zero; rect.sizeDelta = new Vector2(92f, 92f);
-        Image image = button.GetComponent<Image>();
-        if (quantitySliderHandleSprite != null) { image.sprite = quantitySliderHandleSprite; image.preserveAspect = true; image.color = Color.white; }
-        TMP_Text label = FindText(button.transform, objectName + "Label");
-        if (label != null) { label.text = symbol; label.color = new Color32(255, 235, 185, 255); label.fontSize = 38; label.fontStyle = FontStyles.Bold; }
-        return button;
-    }
-
-    private Button EnsureQuantityCloseButton(Transform panel)
-    {
-        Transform existing = panel.Find("CloseButton");
-        Button button = existing != null ? existing.GetComponent<Button>() : CreateButton("CloseButton", panel, Color.white,
-            new Vector2(0.90f, 0.84f), new Vector2(0.90f, 0.84f), Vector2.zero, new Vector2(82f, 82f),
-            Color.white, "Assets/_Project/Sprites/Buttons/exit.png");
-        RectTransform rect = button.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(0.90f, 0.84f);
-        rect.anchoredPosition = Vector2.zero; rect.sizeDelta = new Vector2(82f, 82f);
-        Image image = button.GetComponent<Image>();
-        Sprite close = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Sprites/Buttons/exit.png");
-        if (image != null && close != null) { image.sprite = close; image.preserveAspect = true; image.color = Color.white; }
-        TMP_Text label = FindText(button.transform, "CloseButtonLabel"); if (label != null) label.gameObject.SetActive(false);
-        return button;
-    }
-
-    private static void SetCenteredQuantityButton(Transform button, Vector2 anchor, Vector2 size)
-    {
-        if (button == null) return;
-        RectTransform rect = button.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = anchor;
-        rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = size;
     }
 
     private void EnsureTutorialPreviousButton(Transform root)
@@ -372,15 +302,8 @@ public sealed class Level2SequenceController : MonoBehaviour
         SetGeneratedImageColor(track, Color.white);
         Transform fill = sliderRoot.Find("Fill");
         Image fillImage = fill != null ? fill.GetComponent<Image>() : null;
-        if (fillImage != null && quantitySliderFillSprite != null) { fillImage.sprite = quantitySliderFillSprite; fillImage.type = Image.Type.Sliced; }
+        if (fillImage != null && quantitySliderFillSprite != null) { fillImage.sprite = quantitySliderFillSprite; fillImage.type = Image.Type.Filled; fillImage.fillMethod = Image.FillMethod.Horizontal; fillImage.fillOrigin = 0; }
         SetGeneratedImageColor(fill, Color.white);
-        Transform handle = sliderRoot.Find("Handle");
-        if (handle != null)
-        {
-            Image handleImage = handle.GetComponent<Image>();
-            if (handleImage != null && quantitySliderHandleSprite != null) { handleImage.sprite = quantitySliderHandleSprite; handleImage.preserveAspect = true; }
-            SetGeneratedImageColor(handle, Color.white);
-        }
     }
 
     private void EnsureGeneratedFluidVisuals(Transform root)
@@ -632,6 +555,13 @@ public sealed class Level2SequenceController : MonoBehaviour
         _quantityValue = FindText(quantity, "AmountValue");
         _quantityUnit = FindText(quantity, "AmountUnit");
         _quantitySlider = quantity.Find("AmountSlider").GetComponent<Slider>();
+        Transform quantityFill = quantity.Find("AmountSlider/Fill");
+        _quantityFillImage = quantityFill != null ? quantityFill.GetComponent<Image>() : null;
+        Transform quantityTrack = quantity.Find("AmountSlider/Track");
+        RectTransform quantityTrackRect = quantityTrack != null ? quantityTrack.GetComponent<RectTransform>() : null;
+        Level2AmountSliderDragHandler dragHandler = _quantitySlider.GetComponent<Level2AmountSliderDragHandler>();
+        if (dragHandler == null) dragHandler = _quantitySlider.gameObject.AddComponent<Level2AmountSliderDragHandler>();
+        dragHandler.Configure(_quantitySlider, quantityTrackRect);
         _quantityDecreaseButton = quantity.Find("DecreaseButton") != null ? quantity.Find("DecreaseButton").GetComponent<Button>() : null;
         _quantityIncreaseButton = quantity.Find("IncreaseButton") != null ? quantity.Find("IncreaseButton").GetComponent<Button>() : null;
         _quantityCloseButton = quantity.Find("CloseButton") != null ? quantity.Find("CloseButton").GetComponent<Button>() : null;
@@ -679,8 +609,8 @@ public sealed class Level2SequenceController : MonoBehaviour
         _finishButton.onClick.AddListener(FinishExperiment);
         _quantitySlider.onValueChanged.AddListener(UpdateAmountValue);
         UpdateAmountValue(_quantitySlider.value);
-        if (_quantityDecreaseButton != null) _quantityDecreaseButton.onClick.AddListener(() => _quantitySlider.value = Mathf.Max(_quantitySlider.minValue, _quantitySlider.value - 0.5f));
-        if (_quantityIncreaseButton != null) _quantityIncreaseButton.onClick.AddListener(() => _quantitySlider.value = Mathf.Min(_quantitySlider.maxValue, _quantitySlider.value + 0.5f));
+        if (_quantityDecreaseButton != null) _quantityDecreaseButton.onClick.AddListener(() => AdjustQuantityByHalfStep(-1));
+        if (_quantityIncreaseButton != null) _quantityIncreaseButton.onClick.AddListener(() => AdjustQuantityByHalfStep(1));
         if (_quantityCloseButton != null) _quantityCloseButton.onClick.AddListener(CancelMaterialAddition);
         _quantityConfirmButton.onClick.AddListener(ConfirmMaterialAddition);
         _quantityCancelButton.onClick.AddListener(CancelMaterialAddition);
@@ -936,19 +866,16 @@ public sealed class Level2SequenceController : MonoBehaviour
         if (quantitySliderFillSprite != null)
         {
             fill.sprite = quantitySliderFillSprite;
-            fill.type = Image.Type.Sliced;
         }
-        Image handle = CreateImage("Handle", root.transform, Color.white,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(62, 62));
-        if (quantitySliderHandleSprite != null)
-        {
-            handle.sprite = quantitySliderHandleSprite;
-            handle.preserveAspect = true;
-        }
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = 0;
+        _quantityFillImage = fill;
         Slider slider = root.AddComponent<Slider>();
-        slider.fillRect = fill.rectTransform;
-        slider.handleRect = handle.rectTransform;
-        slider.targetGraphic = handle;
+        slider.fillRect = null;
+        slider.handleRect = null;
+        slider.targetGraphic = null;
+        slider.transition = Selectable.Transition.None;
         slider.direction = Slider.Direction.LeftToRight;
         slider.minValue = 0f;
         slider.maxValue = 50f;
@@ -1233,140 +1160,30 @@ public sealed class Level2SequenceController : MonoBehaviour
         UpdateAmountValue(_quantitySlider.value);
     }
 
-    private void LateUpdate()
-    {
-        if (_quantitySlider != null && _quantitySlider.gameObject.activeInHierarchy)
-            UpdateSliderFillVisual();
-    }
     private void UpdateAmountValue(float value)
     {
         if (_quantityValue != null)
             _quantityValue.text = value.ToString("0.0", LocalizationSettings.SelectedLocale != null &&
                 LocalizationSettings.SelectedLocale.Identifier.Code == "tr" ? System.Globalization.CultureInfo.GetCultureInfo("tr-TR") : System.Globalization.CultureInfo.InvariantCulture);
-
-        UpdateSliderFillVisual();
+        if (_quantityFillImage != null && _quantitySlider != null)
+            _quantityFillImage.fillAmount = _quantitySlider.normalizedValue;
     }
 
-    private void UpdateSliderFillVisual()
+    private void AdjustQuantityByHalfStep(int direction)
     {
-        if (_quantitySlider == null || _quantitySlider.fillRect == null || _quantitySlider.handleRect == null)
+        if (_quantitySlider == null || direction == 0)
             return;
 
-        RectTransform fill = _quantitySlider.fillRect;
-        RectTransform fillParent = fill.parent as RectTransform;
-        RectTransform track = fillParent != null ? fillParent.Find("Track") as RectTransform : null;
-        if (fillParent == null || track == null)
-            return;
-        Image fillImage = fill.GetComponent<Image>();
+        float value = _quantitySlider.value;
+        float doubledValue = value * 2f;
+        float nearestHalf = Mathf.Round(doubledValue);
+        float target;
+        if (Mathf.Abs(doubledValue - nearestHalf) < 0.0001f)
+            target = value + direction * 0.5f;
+        else
+            target = (direction < 0 ? Mathf.Floor(doubledValue) : Mathf.Ceil(doubledValue)) * 0.5f;
 
-        // Measure Track in Fill's parent space so differing anchors or parents
-        // cannot move the Fill away from the track.
-        Vector3 trackLeftWorld = track.TransformPoint(new Vector3(track.rect.xMin, track.rect.center.y, 0f));
-        Vector3 trackRightWorld = track.TransformPoint(new Vector3(track.rect.xMax, track.rect.center.y, 0f));
-        Vector3 trackCenterWorld = track.TransformPoint(track.rect.center);
-        float trackLeft = fillParent.InverseTransformPoint(trackLeftWorld).x;
-        float trackRight = fillParent.InverseTransformPoint(trackRightWorld).x;
-        float trackCenterY = fillParent.InverseTransformPoint(trackCenterWorld).y;
-        float normalizedAmount = _quantitySlider.normalizedValue;
-        // Match the Fill to the Track's inner content, not its decorative outer
-        // frame. The bounds come from the actual sliced Track sprite, so this
-        // remains fixed while the amount changes.
-        float leftInset = 0f;
-        float rightInset = 0f;
-        Image trackImage = track.GetComponent<Image>();
-        if (trackImage != null && trackImage.sprite != null)
-        {
-            Rect spriteRect = trackImage.sprite.rect;
-            Vector4 border = trackImage.sprite.border;
-            if (spriteRect.width > 0f)
-            {
-                float trackScaleX = track.rect.width / spriteRect.width;
-                leftInset = border.x * trackScaleX;
-                rightInset = border.z * trackScaleX;
-            }
-        }
-        // The texture's serialized left border includes decorative outer pixels,
-        // so it is wider than the visible inner Track edge. Keep only the small
-        // inner-frame inset on the left; the right edge remains unchanged.
-        leftInset = -10f;
-        float fillStart = trackLeft + leftInset;
-        float fillEnd = Mathf.Max(fillStart, trackRight - rightInset);
-        float fillWidth = fillEnd - fillStart;
-
-        if (fillImage != null)
-        {
-            // Keep the Fill RectTransform fixed and clip the sprite horizontally.
-            // This prevents its visible left edge from shifting as it fills.
-            fillImage.type = Image.Type.Filled;
-            fillImage.fillMethod = Image.FillMethod.Horizontal;
-            fillImage.fillOrigin = 0;
-            fillImage.fillClockwise = true;
-            fillImage.fillAmount = normalizedAmount;
-            fillImage.preserveAspect = false;
-        }
-
-        Vector2 fillAnchorMin = fill.anchorMin;
-        Vector2 fillAnchorMax = fill.anchorMax;
-        fillAnchorMin.x = 0f;
-        fillAnchorMax.x = 0f;
-        fillAnchorMin.y = 0.5f;
-        fillAnchorMax.y = 0.5f;
-        fill.anchorMin = fillAnchorMin;
-        fill.anchorMax = fillAnchorMax;
-        Vector2 fillPivot = fill.pivot;
-        fillPivot.x = 0f;
-        fillPivot.y = 0.5f;
-        fill.pivot = fillPivot;
-        Vector2 fillSize = fill.sizeDelta;
-        fillSize.x = fillWidth;
-        fillSize.y = track.rect.height * 0.34f;
-        fill.sizeDelta = fillSize;
-        Vector2 fillPosition = fill.anchoredPosition;
-        fillPosition.x = fillStart - fillParent.rect.xMin;
-        fillPosition.y = trackCenterY - fillParent.rect.center.y;
-        fill.anchoredPosition = fillPosition;
-        // Restore the serialized thumb size, center it vertically on the track,
-        // and let Slider anchors drive its horizontal movement.
-        RectTransform handle = _quantitySlider.handleRect;
-        Vector2 handleAnchorMin = handle.anchorMin;
-        Vector2 handleAnchorMax = handle.anchorMax;
-        // Keep the thumb anchored to the Canvas center. Moving its anchors and
-        // its anchored position at the same time lets Slider fight this layout
-        // and can make the thumb disappear at the right end.
-        handleAnchorMin.x = 0.5f;
-        handleAnchorMax.x = 0.5f;
-        handleAnchorMin.y = 0.5f;
-        handleAnchorMax.y = 0.5f;
-        handle.anchorMin = handleAnchorMin;
-        handle.anchorMax = handleAnchorMax;
-        // The generated Canvas uses a 62x62 thumb. Restore that authored size
-        // every frame so a driven Slider RectTransform can never leave a
-        // negative or collapsed height behind.
-        handle.sizeDelta = new Vector2(62f, 62f);
-        handle.localScale = Vector3.one;
-        Image handleImage = handle.GetComponent<Image>();
-        if (handleImage != null)
-        {
-            handleImage.enabled = true;
-            handleImage.color = Color.white;
-            handleImage.preserveAspect = true;
-            handleImage.raycastTarget = true;
-        }
-        handle.SetAsLastSibling();
-        Vector2 handlePosition = handle.anchoredPosition;
-        handlePosition.y = track.rect.center.y - fillParent.rect.center.y;
-        RectTransform handleParent = handle.parent as RectTransform;
-        if (handleParent != null)
-        {
-            float trackLeftInHandleParent = handleParent.InverseTransformPoint(trackLeftWorld).x;
-            float trackRightInHandleParent = handleParent.InverseTransformPoint(trackRightWorld).x;
-            float halfHandleWidth = handle.rect.width * 0.5f;
-            float minHandleCenter = trackLeftInHandleParent + halfHandleWidth;
-            float maxHandleCenter = trackRightInHandleParent - halfHandleWidth;
-            float desiredHandleCenter = Mathf.Lerp(minHandleCenter, maxHandleCenter, normalizedAmount);
-            handlePosition.x = desiredHandleCenter - handleParent.rect.center.x;
-        }
-        handle.anchoredPosition = handlePosition;
+        _quantitySlider.value = Mathf.Clamp(target, _quantitySlider.minValue, _quantitySlider.maxValue);
     }
     private void CancelMaterialAddition()
     {

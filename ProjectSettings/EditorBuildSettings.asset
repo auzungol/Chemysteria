@@ -19,5 +19,6 @@ EditorBuildSettings:
     guid: 8212f52c21373d1499a45f072a45f275
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 22641b2cb2837af4fae433ad0b5a1317, type: 2}
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
     com.unity.localization.settings: {fileID: 11400000, guid: 56604429b7d3f84489d9d392a684c6b4, type: 2}

@@ -7,9 +7,8 @@ using UnityEngine.UI;
 public static class Level2QuantityDialogInstaller
 {
     private const string ScenePath = "Assets/_Project/Scenes/Laboratory.unity";
-    private const string TrackPath = "Assets/_Project/Sprites/Level2/quantity-slider-track.png";
-    private const string FillPath = "Assets/_Project/Sprites/Level2/quantity-slider-fill.png";
-    private const string HandlePath = "Assets/_Project/Sprites/Level2/quantity-slider-handle.png";
+    private const string TrackPath = "Assets/_Project/Sprites/Level2/track.png";
+    private const string FillPath = "Assets/_Project/Sprites/Level2/fill.png";
 
     [MenuItem("Tools/Chemysteria/Polish Level 2 Amount Dialog")]
     public static void Install()
@@ -24,13 +23,11 @@ public static class Level2QuantityDialogInstaller
         try
         {
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            PrepareSprite(TrackPath, new Vector4(280f, 0f, 280f, 0f));
-            PrepareSprite(FillPath, new Vector4(150f, 0f, 0f, 0f));
-            PrepareSprite(HandlePath, Vector4.zero);
-            Sprite track = AssetDatabase.LoadAssetAtPath<Sprite>(TrackPath);
-            Sprite fill = AssetDatabase.LoadAssetAtPath<Sprite>(FillPath);
-            Sprite handle = AssetDatabase.LoadAssetAtPath<Sprite>(HandlePath);
-            if (track == null || fill == null || handle == null) { Debug.LogError("The Level 2 slider sprites could not be imported as Sprites."); return; }
+            AssetDatabase.ImportAsset(TrackPath, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(FillPath, ImportAssetOptions.ForceSynchronousImport);
+            Sprite track = LoadSprite(TrackPath);
+            Sprite fill = LoadSprite(FillPath);
+            if (track == null || fill == null) { Debug.LogError("The Level 2 slider sprites could not be imported as Sprites."); return; }
 
             Level2SequenceController controller = null;
             Canvas canvas = null;
@@ -44,14 +41,13 @@ public static class Level2QuantityDialogInstaller
             SerializedObject serialized = new SerializedObject(controller);
             serialized.FindProperty("quantitySliderTrackSprite").objectReferenceValue = track;
             serialized.FindProperty("quantitySliderFillSprite").objectReferenceValue = fill;
-            serialized.FindProperty("quantitySliderHandleSprite").objectReferenceValue = handle;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             controller.EnsureQuantityModalVisuals(canvas.transform);
             EditorUtility.SetDirty(controller);
             EditorSceneManager.MarkSceneDirty(target);
             EditorSceneManager.SaveScene(target);
             AssetDatabase.SaveAssets();
-            Debug.Log("Level 2 amount dialog styled with Chemysteria slider art and responsive layout.");
+            Debug.Log("Level 2 amount slider art connected without changing the dialog layout.");
         }
         finally
         {
@@ -63,16 +59,13 @@ public static class Level2QuantityDialogInstaller
         }
     }
 
-    private static void PrepareSprite(string path, Vector4 border)
+    private static Sprite LoadSprite(string path)
     {
-        TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (importer == null) return;
-        importer.textureType = TextureImporterType.Sprite;
-        importer.spriteImportMode = SpriteImportMode.Single;
-        importer.alphaIsTransparency = true;
-        importer.mipmapEnabled = false;
-        importer.spritePixelsPerUnit = 100f;
-        importer.spriteBorder = border;
-        importer.SaveAndReimport();
+        Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
+        foreach (Object asset in assets)
+            if (asset is Sprite sprite)
+                return sprite;
+        return null;
     }
+
 }
