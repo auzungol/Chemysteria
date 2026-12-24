@@ -584,6 +584,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         int score = Mathf.RoundToInt((accuracy * AccuracyWeight + speed * SpeedWeight) * 100f);
         int stars = score >= 90 ? 3 : score >= 75 ? 2 : score >= 50 ? 1 : 0;
         int bestStars = Mathf.Max(PlayerPrefs.GetInt("Level1.BestStars", 0), stars);
+        PlayerPrefs.SetInt("Level1.Completed", 1);
         PlayerPrefs.SetInt("Level1.BestStars", bestStars);
         PlayerPrefs.SetInt("Level1.BestScore", Mathf.Max(PlayerPrefs.GetInt("Level1.BestScore", 0), score));
         PlayerPrefs.Save();
