@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259713
-    m_Localized: Welcome to the lab
+    m_Localized: WELCOME TO THE LAB
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259714
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259739
-    m_Localized: Start with RAMP
+    m_Localized: START WITH RAMP
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259740
@@ -183,7 +183,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259742
-    m_Localized: Protect your eyes
+    m_Localized: PROTECT YOUR EYES
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259743
@@ -195,7 +195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259745
-    m_Localized: Wear suitable protection
+    m_Localized: WEAR SUITABLE PROTECTION
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259746
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259748
-    m_Localized: Read before you handle
+    m_Localized: READ BEFORE YOU HANDLE
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259749
@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259751
-    m_Localized: Handle equipment carefully
+    m_Localized: HANDLE EQUIPMENT CAREFULLY
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259752
@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259754
-    m_Localized: Know the emergency steps
+    m_Localized: KNOW THE EMERGENCY STEPS
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259755

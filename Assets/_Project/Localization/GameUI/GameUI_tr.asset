@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259713
-    m_Localized: "Laboratuvara ho\u015F geldin"
+    m_Localized: "LABORATUVARA HO\u015EGELD\u0130N"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259714
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259739
-    m_Localized: "RAMP ile ba\u015Fla"
+    m_Localized: "RAMP \u0130LE BA\u015ELA"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259740
@@ -183,7 +183,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259742
-    m_Localized: "G\xF6zlerini koru"
+    m_Localized: "G\xD6ZLER\u0130N\u0130 KORU"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259743
@@ -195,7 +195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259745
-    m_Localized: Uygun koruyucu ekipman giy
+    m_Localized: "UYGUN KORUYUCU EK\u0130PMAN G\u0130Y"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259746
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259748
-    m_Localized: "Dokunmadan \xF6nce oku"
+    m_Localized: "DOKUNMADAN \xD6NCE OKU"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259749
@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259751
-    m_Localized: Malzemeleri dikkatle kullan
+    m_Localized: "MALZEMELER\u0130 D\u0130KKATLE KULLAN"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259752
@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259754
-    m_Localized: "Acil durum ad\u0131mlar\u0131n\u0131 bil"
+    m_Localized: "AC\u0130L DURUM ADIMLARINI B\u0130L"
     m_Metadata:
       m_Items: []
   - m_Id: 5434983030259755

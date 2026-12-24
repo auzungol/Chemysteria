@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -165,7 +165,8 @@ public sealed class Level1SequenceController : MonoBehaviour
         _quizTimer.text = "TIME";
         _quizTimerValue.text = "02:00";
         _quizQuestion.text = "Sample question text appears here.";
-        _quizFeedback.text = "Choose an answer to continue.";
+        if (_quizFeedback != null)
+            _quizFeedback.text = "Choose an answer to continue.";
         _quizExplanation.text = "An explanation appears after you choose.";
         _quizButtonLabel.text = "Next question";
         for (int i = 0; i < _answerLabels.Count; i++)
@@ -247,7 +248,11 @@ public sealed class Level1SequenceController : MonoBehaviour
 
     private static TMP_Text FindText(Transform parent, string path)
     {
-        return parent.Find(path).GetComponent<TMP_Text>();
+        if (parent == null)
+            return null;
+
+        Transform textTransform = parent.Find(path);
+        return textTransform != null ? textTransform.GetComponent<TMP_Text>() : null;
     }
 
     private void BuildInterface(Transform parent)
