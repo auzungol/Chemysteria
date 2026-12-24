@@ -1643,8 +1643,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1829,7 +1829,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7432037211585136374, guid: bd59fa03853522543abb36ef8050e3e7, type: 3}
+  m_Sprite: {fileID: -1701023973798043480, guid: 85a90e62bdd469b4d9b9d83f20c7b56c, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2347,6 +2347,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c9eba398ca3ea4c9fe6b1ee8058234, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoader
+  levelMapStarSprite: {fileID: 0}
+  levelMapProfessorSprite: {fileID: 0}
 --- !u!4 &1307158126
 Transform:
   m_ObjectHideFlags: 0
@@ -2832,7 +2834,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7432037211585136374, guid: bd59fa03853522543abb36ef8050e3e7, type: 3}
+  m_Sprite: {fileID: 4772238413906644943, guid: 8147af143c1dd3d40a757af317dcd3f1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

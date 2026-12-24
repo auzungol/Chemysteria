@@ -1,0 +1,255 @@
+fileFormatVersion: 2
+guid: 85a90e62bdd469b4d9b9d83f20c7b56c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1701023973798043480
+    second: buton2_0
+  - first:
+      213: 6922341762548133723
+    second: buton2_1
+  - first:
+      213: -1757797209868033388
+    second: buton2_2
+  - first:
+      213: 6761162804236021463
+    second: buton2_3
+  - first:
+      213: 5156935866481967623
+    second: buton2_4
+  - first:
+      213: 2076386570209828468
+    second: buton2_5
+  - first:
+      213: -5317271801301122792
+    second: buton2_6
+  - first:
+      213: 6968526634726381207
+    second: buton2_7
+  - first:
+      213: 7438859788553585526
+    second: buton2_8
+  - first:
+      213: -5878743526144636402
+    second: buton2_9
+  - first:
+      213: 3601357486265272453
+    second: buton2_10
+  - first:
+      213: -8698637164041310
+    second: buton2_11
+  - first:
+      213: 4232065433493596050
+    second: buton2_12
+  - first:
+      213: 2766710575859823882
+    second: buton2_13
+  - first:
+      213: -4300329646872215566
+    second: buton2_14
+  - first:
+      213: -6186711101772147966
+    second: buton2_15
+  - first:
+      213: -5737473970629401943
+    second: buton2_16
+  - first:
+      213: -2082023512207340372
+    second: buton2_17
+  - first:
+      213: 561049077600253277
+    second: buton2_18
+  - first:
+      213: -8990430129312126300
+    second: buton2_19
+  - first:
+      213: 9044315137802840770
+    second: buton2_20
+  - first:
+      213: 4843803724604742842
+    second: buton2_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 58, y: 101, z: 61, w: 110}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: buton2_0
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 101
+        width: 2048
+        height: 510
+      alignment: 9
+      pivot: {x: 0.528837, y: 0.47180313}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a0285f45bfb468e0800000000000000
+      internalID: -1701023973798043480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      buton2_0: -1701023973798043480
+      buton2_1: 6922341762548133723
+      buton2_10: 3601357486265272453
+      buton2_11: -8698637164041310
+      buton2_12: 4232065433493596050
+      buton2_13: 2766710575859823882
+      buton2_14: -4300329646872215566
+      buton2_15: -6186711101772147966
+      buton2_16: -5737473970629401943
+      buton2_17: -2082023512207340372
+      buton2_18: 561049077600253277
+      buton2_19: -8990430129312126300
+      buton2_2: -1757797209868033388
+      buton2_20: 9044315137802840770
+      buton2_21: 4843803724604742842
+      buton2_3: 6761162804236021463
+      buton2_4: 5156935866481967623
+      buton2_5: 2076386570209828468
+      buton2_6: -5317271801301122792
+      buton2_7: 6968526634726381207
+      buton2_8: 7438859788553585526
+      buton2_9: -5878743526144636402
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
