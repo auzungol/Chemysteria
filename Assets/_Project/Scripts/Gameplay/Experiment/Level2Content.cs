@@ -86,17 +86,13 @@ public static class Level2Content
         E("level2.result.details", "View details", "Detayları gör"),
         E("level2.details.title", "Experiment feedback", "Deney geri bildirimi"),
         E("level2.details.close", "Close", "Kapat"),
-        E("level2.details.order.good", "✓ Correct order: water first, then SO₃.", "✓ Doğru sıra: önce su, sonra SO₃."),
-        E("level2.details.order.bad", "✕ Order error: SO₃ was added before water.", "✕ Sıra hatası: SO₃ sudan önce eklendi."),
-        E("level2.details.ratio.good", "✓ Molar-volume guide: {0:0.0} mL water for {1:0.0} mL SO₃.", "✓ Mol hacim kılavuzu: {1:0.0} mL SO₃ için {0:0.0} mL su."),
+        E("level2.details.step.good", "{0}. {1} — {2} +{3:0.0} mL (mixture total: {4:0.0} mL).", "{0}. {1} — {2} +{3:0.0} mL (karışım toplamı: {4:0.0} mL)."),
+        E("level2.details.step.bad", "{0}. {1} — {2} +{3:0.0} mL (mixture total: {4:0.0} mL). Water should be added first.", "{0}. {1} — {2} +{3:0.0} mL (karışım toplamı: {4:0.0} mL). Önce su eklenmeliydi."),
+        E("level2.details.missing", "No {0} was added, so the reaction could not complete.", "{0} eklenmediği için tepkime tamamlanamadı."),
+        E("level2.details.ratio.good", "✓ Target ratio met: {0:0.0} mL water and {1:0.0} mL SO₃.", "✓ Hedef oran sağlandı: {0:0.0} mL su ve {1:0.0} mL SO₃."),
         E("level2.details.ratio.bad", "✕ Target was {0:0.0} mL water; you used {1:0.0} mL.", "✕ Hedef {0:0.0} mL suydu; {1:0.0} mL kullandın."),
-        E("level2.details.volume.good", "✓ The total amount stayed within the beaker limit.", "✓ Toplam miktar beher sınırları içinde kaldı."),
-        E("level2.details.volume.bad", "✕ The mixture overflowed the beaker limit.", "✕ Karışım beher kapasitesini aştı."),
         E("level2.details.time.good", "✓ Completion time: {0}.", "✓ Tamamlama süresi: {0}."),
-        E("level2.details.time.bad", "✕ The experiment exceeded the time target.", "✕ Deney hedef süreyi aştı."),
-        E("level2.details.heat", "The reaction released approximately {0:0} kJ in the simulation.", "Simülasyonda tepkime yaklaşık {0:0} kJ enerji açığa çıkardı."),
-        E("level2.details.observation", "Observation: colorless, viscous H₂SO₄ remains while dense white acid mist rises.", "Gözlem: yoğun beyaz asit sisi yükselirken renksiz, kıvamlı H₂SO₄ kalır."),
-        E("level2.details.safety", "This SO₃ + water demonstration is virtual only. Real contact can react violently and produce corrosive acid mist.", "SO₃ + su gösterimi yalnızca sanaldır. Gerçek temas şiddetli tepkimeye ve aşındırıcı asit sisine yol açabilir.")
+        E("level2.details.time.bad", "✕ Completion time {0} exceeded the {1} target.", "✕ Tamamlama süresi {0}; {1} hedefini aştı.")
     };
 
     private static Level2LocalizedEntry E(string key, string en, string tr)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,29 @@ public sealed class Level2SequenceController : MonoBehaviour
     private const float BeakerLimitMl = 60f;
     private const float TimeTargetSeconds = 180f;
     private const float TimeFailureSeconds = 240f;
+
+    private struct MaterialAdditionRecord
+    {
+        public readonly Level2MaterialKind Material;
+        public readonly float AmountMl;
+        public readonly float WaterTotalMl;
+        public readonly float SulfurTrioxideTotalMl;
+        public readonly float MixtureTotalMl;
+        public readonly float ElapsedSeconds;
+        public readonly bool OrderCorrect;
+
+        public MaterialAdditionRecord(Level2MaterialKind material, float amountMl, float waterTotalMl,
+            float sulfurTrioxideTotalMl, float mixtureTotalMl, float elapsedSeconds, bool orderCorrect)
+        {
+            Material = material;
+            AmountMl = amountMl;
+            WaterTotalMl = waterTotalMl;
+            SulfurTrioxideTotalMl = sulfurTrioxideTotalMl;
+            MixtureTotalMl = mixtureTotalMl;
+            ElapsedSeconds = elapsedSeconds;
+            OrderCorrect = orderCorrect;
+        }
+    }
 
     [SerializeField] private Sprite assistantSprite;
     [SerializeField] private Sprite waterSprite;
@@ -119,6 +143,7 @@ public sealed class Level2SequenceController : MonoBehaviour
     private bool _hasReacted;
     private readonly StringBuilder _goodDetailBuilder = new StringBuilder();
     private readonly StringBuilder _badDetailBuilder = new StringBuilder();
+    private readonly List<MaterialAdditionRecord> _additionLog = new List<MaterialAdditionRecord>();
 
     public void Begin()
     {
@@ -429,7 +454,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         _detailsGoodTitle.text = "Correct actions";
         _detailsBadTitle.text = "Needs improvement";
         _detailsGoodBody.text = "Correct order: water first, then add SO3 slowly.";
-        _detailsBadBody.text = "Incorrect amount or overflow will be listed here.";
+        _detailsBadBody.text = "Your experiment feedback will appear here.";
         _detailsCloseLabel.text = "Close";
     }
 #endif
@@ -1095,6 +1120,7 @@ public sealed class Level2SequenceController : MonoBehaviour
             _labView.SetActive(true);
             _labStartedAt = PausePanelController.GameTime;
             _waterMl = _so3Ml = _lastReactedMoles = _reactionHeatKj = 0f;
+            _additionLog.Clear();
             _orderCorrect = true;
             _overflowed = false;
             _hasReacted = false;
@@ -1209,6 +1235,11 @@ public sealed class Level2SequenceController : MonoBehaviour
                 _orderCorrect = false;
             _so3Ml += amount;
         }
+
+        bool orderCorrectThisStep = material == Level2MaterialKind.Water ? _so3Ml <= 0f : _waterMl > 0f;
+        float stepElapsed = Mathf.Max(0f, PausePanelController.GameTime - _labStartedAt);
+        _additionLog.Add(new MaterialAdditionRecord(material, amount, _waterMl, _so3Ml,
+            _waterMl + _so3Ml, stepElapsed, orderCorrectThisStep));
 
         _quantityOverlay.SetActive(false);
         _elapsedSeconds = PausePanelController.GameTime - _labStartedAt;
@@ -1665,26 +1696,51 @@ public sealed class Level2SequenceController : MonoBehaviour
     {
         _goodDetailBuilder.Clear();
         _badDetailBuilder.Clear();
-        yield return AppendLocalized(_orderCorrect ? _goodDetailBuilder : _badDetailBuilder,
-            _orderCorrect ? "level2.details.order.good" : "level2.details.order.bad");
-        bool ratioCorrect = ratioError <= 0.20f;
-        yield return AppendLocalized(ratioCorrect ? _goodDetailBuilder : _badDetailBuilder,
-            ratioCorrect ? "level2.details.ratio.good" : "level2.details.ratio.bad", targetWaterMl,
-            ratioCorrect ? _so3Ml : _waterMl);
-        yield return AppendLocalized(_overflowed ? _badDetailBuilder : _goodDetailBuilder,
-            _overflowed ? "level2.details.volume.bad" : "level2.details.volume.good");
-        string elapsed = string.Format("{0:00}:{1:00}", Mathf.FloorToInt(_elapsedSeconds / 60f), Mathf.FloorToInt(_elapsedSeconds % 60f));
-        bool onTime = _elapsedSeconds <= TimeTargetSeconds;
-        yield return AppendLocalized(onTime ? _goodDetailBuilder : _badDetailBuilder,
-            onTime ? "level2.details.time.good" : "level2.details.time.bad",
-            _elapsedSeconds <= TimeTargetSeconds ? elapsed : string.Empty);
-        yield return AppendLocalized(_goodDetailBuilder, "level2.details.heat", _reactionHeatKj);
-        yield return AppendLocalized(_goodDetailBuilder, "level2.details.observation");
-        yield return AppendLocalized(_goodDetailBuilder, "level2.details.safety");
+
+        for (int i = 0; i < _additionLog.Count; i++)
+        {
+            MaterialAdditionRecord step = _additionLog[i];
+            string stepTime = string.Format("{0:00}:{1:00}",
+                Mathf.FloorToInt(step.ElapsedSeconds / 60f), Mathf.FloorToInt(step.ElapsedSeconds % 60f));
+            string materialSymbol = step.Material == Level2MaterialKind.Water ? "H₂O" : "SO₃";
+            float mixtureTotal = step.MixtureTotalMl;
+            yield return AppendLocalized(step.OrderCorrect ? _goodDetailBuilder : _badDetailBuilder,
+                step.OrderCorrect ? "level2.details.step.good" : "level2.details.step.bad",
+                i + 1, stepTime, materialSymbol, step.AmountMl, mixtureTotal);
+        }
+
+        bool hasBothMaterials = _waterMl > 0f && _so3Ml > 0f;
+        if (hasBothMaterials)
+        {
+            bool ratioCorrect = ratioError <= 0.20f;
+            yield return AppendLocalized(ratioCorrect ? _goodDetailBuilder : _badDetailBuilder,
+                ratioCorrect ? "level2.details.ratio.good" : "level2.details.ratio.bad",
+                ratioCorrect ? _waterMl : targetWaterMl,
+                ratioCorrect ? _so3Ml : _waterMl);
+        }
+        else
+        {
+            if (_waterMl <= 0f)
+                yield return AppendLocalized(_badDetailBuilder, "level2.details.missing", "H₂O");
+            if (_so3Ml <= 0f)
+                yield return AppendLocalized(_badDetailBuilder, "level2.details.missing", "SO₃");
+        }
+
+        string elapsed = FormatDetailsTime(_elapsedSeconds);
+        if (_elapsedSeconds <= TimeTargetSeconds)
+            yield return AppendLocalized(_goodDetailBuilder, "level2.details.time.good", elapsed);
+        else
+            yield return AppendLocalized(_badDetailBuilder, "level2.details.time.bad", elapsed,
+                FormatDetailsTime(TimeTargetSeconds));
+
         _detailsGoodBody.text = _goodDetailBuilder.ToString();
-        _detailsBadBody.text = _badDetailBuilder.Length > 0 ? _badDetailBuilder.ToString()
-            : LocalizationSettings.SelectedLocale.Identifier.Code.StartsWith("tr")
-                ? "Hata kaydedilmedi." : "No mistakes recorded.";
+        _detailsBadBody.text = _badDetailBuilder.ToString();
+    }
+
+    private static string FormatDetailsTime(float seconds)
+    {
+        int totalSeconds = Mathf.Max(0, Mathf.FloorToInt(seconds));
+        return string.Format("{0:00}:{1:00}", totalSeconds / 60, totalSeconds % 60);
     }
 
     private void SetDetailsColumnTitles()
@@ -1796,6 +1852,7 @@ public sealed class Level2SequenceController : MonoBehaviour
         TMP_Text text = go.GetComponent<TMP_Text>();
         text.fontSize = fontSize;
         text.color = color;
+        TMPOutlineColorSync.Bind(text);
         text.alignment = alignment;
         text.text = string.Empty;
         text.raycastTarget = false;

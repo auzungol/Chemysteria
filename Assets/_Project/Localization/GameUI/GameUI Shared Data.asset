@@ -663,6 +663,18 @@ MonoBehaviour:
     m_Key: level2.details.safety
     m_Metadata:
       m_Items: []
+  - m_Id: 7976464271564857
+    m_Key: level2.details.step.good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564858
+    m_Key: level2.details.step.bad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564859
+    m_Key: level2.details.missing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

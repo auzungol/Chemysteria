@@ -631,7 +631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564848
-    m_Localized: "\u2713 Molar-volume guide: {0:0.0} mL water for {1:0.0} mL SO\u2083."
+    m_Localized: "✓ Target ratio met: {0:0.0} mL water and {1:0.0} mL SO₃."
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564849
@@ -651,7 +651,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564853
-    m_Localized: "\u2715 The experiment exceeded the time target."
+    m_Localized: "✕ Completion time {0} exceeded the {1} target."
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564854
@@ -664,6 +664,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7976464271564856
     m_Localized: "This SO\u2083 + water demonstration is virtual only. Real contact can react violently and produce corrosive acid mist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564857
+    m_Localized: "{0}. {1} — {2} +{3:0.0} mL (mixture total: {4:0.0} mL)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564858
+    m_Localized: "{0}. {1} — {2} +{3:0.0} mL (mixture total: {4:0.0} mL). Water should be added first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564859
+    m_Localized: "No {0} was added, so the reaction could not complete."
     m_Metadata:
       m_Items: []
   references:

@@ -631,7 +631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564848
-    m_Localized: "\u2713 Mol hacim k\u0131lavuzu: {1:0.0} mL SO\u2083 i\xE7in {0:0.0} mL su."
+    m_Localized: "✓ Hedef oran sağlandı: {0:0.0} mL su ve {1:0.0} mL SO₃."
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564849
@@ -651,7 +651,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564853
-    m_Localized: "\u2715 Deney hedef s\xFCreyi a\u015Ft\u0131."
+    m_Localized: "✕ Tamamlama süresi {0}; {1} hedefini aştı."
     m_Metadata:
       m_Items: []
   - m_Id: 7976464271564854
@@ -664,6 +664,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7976464271564856
     m_Localized: "SO\u2083 + su g\xF6sterimi yaln\u0131zca sanald\u0131r. Ger\xE7ek temas \u015Fiddetli tepkimeye ve a\u015F\u0131nd\u0131r\u0131c\u0131 asit sisine yol a\xE7abilir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564857
+    m_Localized: "{0}. {1} — {2} +{3:0.0} mL (karışım toplamı: {4:0.0} mL)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564858
+    m_Localized: "{0}. {1} — {2} +{3:0.0} mL (karışım toplamı: {4:0.0} mL). Önce su eklenmeliydi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7976464271564859
+    m_Localized: "{0} eklenmediği için tepkime tamamlanamadı."
     m_Metadata:
       m_Items: []
   references:

@@ -671,6 +671,7 @@ public sealed class Level1SequenceController : MonoBehaviour
         TMP_Text text = go.GetComponent<TMP_Text>();
         text.fontSize = fontSize;
         text.color = color;
+        TMPOutlineColorSync.Bind(text);
         text.alignment = alignment;
         text.text = string.Empty;
         text.raycastTarget = false;
