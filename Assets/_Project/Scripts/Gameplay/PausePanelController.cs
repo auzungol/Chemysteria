@@ -1,5 +1,8 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -49,6 +52,47 @@ public sealed class PausePanelController : MonoBehaviour
         CreatePauseButton(canvas.transform);
     }
 
+    private IEnumerator Start()
+    {
+        yield return LocalizationSettings.InitializationOperation;
+        yield return null;
+        RefreshPauseLabels();
+        LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
+    }
+
+    private void OnDestroy()
+    {
+        LocalizationSettings.SelectedLocaleChanged -= OnSelectedLocaleChanged;
+    }
+
+    private void OnSelectedLocaleChanged(Locale locale)
+    {
+        RefreshPauseLabels();
+    }
+
+    private void RefreshPauseLabels()
+    {
+        if (_panel == null) return;
+        bool turkish = LocalizationSettings.SelectedLocale != null &&
+            LocalizationSettings.SelectedLocale.Identifier.Code.StartsWith("tr");
+
+        SetLabel(_panel.transform.Find("MainWindow/Resume"), turkish ? "Devam et" : "Resume");
+        SetLabel(_panel.transform.Find("MainWindow/Restart"), turkish ? "Yeniden başlat" : "Restart");
+        SetLabel(_panel.transform.Find("MainWindow/MainMenu"), turkish ? "Ana menü" : "Main menu");
+
+        TMP_Text[] labels = _panel.GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text label in labels)
+            if (label.text.Trim().Equals("Pause", System.StringComparison.OrdinalIgnoreCase) ||
+                label.text.Trim().Equals("Duraklat", System.StringComparison.OrdinalIgnoreCase))
+                label.text = turkish ? "Duraklat" : "Pause";
+    }
+
+    private static void SetLabel(Transform button, string value)
+    {
+        if (button == null) return;
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.text = value;
+    }
     private void Bind(Transform parent, string objectName, UnityEngine.Events.UnityAction action)
     {
         Transform target = parent.Find(objectName);
@@ -76,6 +120,15 @@ public sealed class PausePanelController : MonoBehaviour
         button.targetGraphic = image;
         button.onClick.RemoveListener(Open);
         button.onClick.AddListener(Open);
+    }
+
+    public void HandleDeviceBack()
+    {
+        if (_panel == null) return;
+        if (_panel.activeSelf)
+            Resume();
+        else
+            Open();
     }
 
     private void Open()

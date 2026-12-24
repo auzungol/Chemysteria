@@ -59,6 +59,14 @@ public sealed class MainMenuSettingsController : MonoBehaviour
         if (languageButton != null) languageButton.onClick.RemoveListener(ToggleLanguage);
     }
 
+    public bool TryHandleDeviceBack()
+    {
+        if (settingsPanel == null || !settingsPanel.activeSelf)
+            return false;
+        CloseSettings();
+        return true;
+    }
+
     private void OpenSettings() => settingsPanel.SetActive(true);
     private void CloseSettings() => settingsPanel.SetActive(false);
 
