@@ -18,6 +18,11 @@ public sealed class LevelMapProgressController : MonoBehaviour
             PlayerPrefs.HasKey("Level1.BestScore") ? 1 : 0) == 1;
     }
 
+    public static bool IsLevel2Unlocked()
+    {
+        return IsLevel1Complete() && PlayerPrefs.GetInt("Level1.BestStars", 0) > 0;
+    }
+
     public void Initialize(Sprite starSprite, Sprite professorSprite)
     {
         _starSprite = starSprite;
@@ -28,8 +33,8 @@ public sealed class LevelMapProgressController : MonoBehaviour
         Transform level3 = FindNode("level3");
         Transform level4 = FindNode("level4");
 
-        bool level1Complete = IsLevel1Complete();
-        SetLevel2Access(level2, level1Complete);
+        bool level2Unlocked = IsLevel2Unlocked();
+        SetLevel2Access(level2, level2Unlocked);
         AddCurvedStars(level1, PlayerPrefs.GetInt("Level1.BestStars", 0));
         AddCurvedStars(level2, PlayerPrefs.GetInt("Level2.BestStars", 0));
         AddCurvedStars(level3, PlayerPrefs.GetInt("Level3.BestStars", 0));
@@ -40,7 +45,7 @@ public sealed class LevelMapProgressController : MonoBehaviour
             RectTransform mapContent = level1.parent as RectTransform;
             if (mapContent != null)
                 StartCoroutine(PlaceAndMoveProfessor(mapContent, level1 as RectTransform,
-                    level2 as RectTransform, level1Complete));
+                    level2 as RectTransform, level2Unlocked));
         }
     }
 
@@ -116,7 +121,7 @@ public sealed class LevelMapProgressController : MonoBehaviour
     }
 
     private IEnumerator PlaceAndMoveProfessor(RectTransform mapContent, RectTransform level1,
-        RectTransform level2, bool level1Complete)
+        RectTransform level2, bool level2Unlocked)
     {
         Transform existing = mapContent.Find("LevelMapProfessor");
         if (existing == null)
@@ -136,12 +141,12 @@ public sealed class LevelMapProgressController : MonoBehaviour
         Vector2 level2Position = level2.anchoredPosition + new Vector2(145f, -40f);
         bool alreadyMoved = PlayerPrefs.GetInt(ProfessorReachedLevel2Key, 0) == 1;
 
-        if (level1Complete && alreadyMoved)
+        if (level2Unlocked && alreadyMoved)
         {
             professorRect.anchoredPosition = level2Position;
             yield break;
         }
-        if (!level1Complete)
+        if (!level2Unlocked)
             yield break;
 
         const float duration = 1.25f;

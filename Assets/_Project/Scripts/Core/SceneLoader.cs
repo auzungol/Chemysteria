@@ -67,6 +67,9 @@ public class SceneLoader : MonoBehaviour
             return;
         }
 
+        if (level == GameLevel.AquaRegiaExperiment && !LevelMapProgressController.IsLevel2Unlocked())
+            return;
+
         GameSession.SelectLevel(level);
         SceneManager.LoadScene("Laboratory");
     }
@@ -78,7 +81,7 @@ public class SceneLoader : MonoBehaviour
 
     public void StartAquaRegiaExperiment()
     {
-        if (!LevelMapProgressController.IsLevel1Complete())
+        if (!LevelMapProgressController.IsLevel2Unlocked())
             return;
 
         StartLevel(GameLevel.AquaRegiaExperiment);

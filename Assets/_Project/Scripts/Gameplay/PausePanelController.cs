@@ -84,7 +84,7 @@ public sealed class PausePanelController : MonoBehaviour
         foreach (TMP_Text label in labels)
             if (label.text.Trim().Equals("Pause", System.StringComparison.OrdinalIgnoreCase) ||
                 label.text.Trim().Equals("Duraklat", System.StringComparison.OrdinalIgnoreCase))
-                label.text = turkish ? "Duraklat" : "Pause";
+                label.text = turkish ? "DURAKLAT" : "PAUSE";
     }
 
     private static void SetLabel(Transform button, string value)
